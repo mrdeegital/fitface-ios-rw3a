@@ -314,7 +314,7 @@ public enum XiaomiProtobuf {
         case systemBattery(level: Int, state: Int)
         case systemDeviceInfo(serial: String, firmware: String, model: String)
         case watchFaceList([InstalledWatchFaceSummary])
-        case watchFaceInstallAck(status: Int)
+        case watchFaceInstallAck(status: Int?, topStatus: UInt32?, rawHex: String)
         case watchFaceSetAck(ack: Int)
         case watchFaceDeleteAck(ack: Int)
         case dataUploadAck(errno: Int, resumePosition: Int, chunkSize: Int)
@@ -391,7 +391,13 @@ public enum XiaomiProtobuf {
                 }
                 return .watchFaceList(faces)
             case cmdWatchfaceInstall:
-                return .watchFaceInstallAck(status: Int(wf[5]?.first?.uint64Value ?? 255))
+                // v2.0.1 diagnostics: keep absent field distinct from a real
+                // firmware status (255 was previously used as the default).
+                return .watchFaceInstallAck(
+                    status: wf[5]?.first?.uint64Value.map { Int($0) },
+                    topStatus: status,
+                    rawHex: raw.map { String(format: "%02x", $0) }.joined()
+                )
             case cmdWatchfaceSet:
                 return .watchFaceSetAck(ack: Int(wf[4]?.first?.uint64Value ?? 0))
             case cmdWatchfaceDelete:

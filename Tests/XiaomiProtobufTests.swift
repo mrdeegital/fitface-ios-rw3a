@@ -40,4 +40,22 @@ final class XiaomiProtobufTests: XCTestCase {
         XCTAssertThrowsError(try XiaomiProtobuf.buildCommand(type: 2, subtype: 10)) // Reset
         XCTAssertThrowsError(try XiaomiProtobuf.buildCommand(type: 20, subtype: 0)) // RPK
     }
+
+    func testInstallAckDistinguishesAbsentStatusFrom255() throws {
+        func ackEvent(watchfaceBody: Data) throws -> XiaomiProtobuf.IncomingEvent {
+            var raw = XiaomiProtobuf.fieldVarint(1, 4)
+            raw.append(XiaomiProtobuf.fieldVarint(2, 4))
+            raw.append(XiaomiProtobuf.fieldBytes(6, watchfaceBody))
+            return try XiaomiProtobuf.parseIncomingCommand(raw)
+        }
+        guard case let .watchFaceInstallAck(absentStatus, _, absentRaw) = try ackEvent(watchfaceBody: Data()) else {
+            return XCTFail("expected install ack")
+        }
+        XCTAssertNil(absentStatus)
+        XCTAssertFalse(absentRaw.isEmpty)
+        guard case let .watchFaceInstallAck(status255, _, _) = try ackEvent(watchfaceBody: XiaomiProtobuf.fieldVarint(5, 255)) else {
+            return XCTFail("expected install ack")
+        }
+        XCTAssertEqual(status255, 255)
+    }
 }

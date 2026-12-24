@@ -501,10 +501,12 @@ public final class WatchDeviceManager: ObservableObject {
                 logger.success(.system, "DeviceInfo: model=\(model), fw=\(fw), sn=\(serial)")
             case let .watchFaceList(faces):
                 telemetry.installedWatchFaces = faces
-                logger.success(.proto, "Daftar watch face jam diperbarui (\(faces.count) item).")
+                let faceSummary = faces.map { "\($0.id)|\($0.name)|active=\($0.isActive)|canDelete=\($0.canDelete)" }.joined(separator: "; ")
+                logger.success(.proto, "Daftar watch face jam diperbarui (\(faces.count) item): \(faceSummary)")
                 transferEngine.handleWatchFaceListReceived(faces)
-            case let .watchFaceInstallAck(status):
-                transferEngine.handleWatchFaceInstallAck(status: status)
+            case let .watchFaceInstallAck(status, topStatus, rawHex):
+                logger.proto(.transfer, "CMD 4:4 RX raw=\(rawHex) installStatus=\(status.map(String.init) ?? "ABSENT") topStatus=\(topStatus.map(String.init) ?? "-")")
+                transferEngine.handleWatchFaceInstallAck(status: status ?? 255)
             case let .watchFaceSetAck(ack):
                 logger.success(.proto, "WatchfaceSet ACK=\(ack)")
                 transferEngine.handleWatchFaceSetAck(ack: ack)
