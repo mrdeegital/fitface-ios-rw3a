@@ -391,10 +391,16 @@ public enum XiaomiProtobuf {
                 }
                 return .watchFaceList(faces)
             case cmdWatchfaceInstall:
-                // v2.0.1 diagnostics: keep absent field distinct from a real
-                // firmware status (255 was previously used as the default).
+                // FW 2.7.92 (RW3A) replies with watchface field 9:
+                // { 1: id, 2: status (0 = accepted), 4: chunkSize }.
+                // Older schema used flat field 5 installStatus; support both.
+                var installStatus = wf[5]?.first?.uint64Value.map { Int($0) }
+                if installStatus == nil, let ackBytes = wf[9]?.first?.dataValue {
+                    let ack = try decodeMessage(ackBytes)
+                    installStatus = ack[2]?.first?.uint64Value.map { Int($0) }
+                }
                 return .watchFaceInstallAck(
-                    status: wf[5]?.first?.uint64Value.map { Int($0) },
+                    status: installStatus,
                     topStatus: status,
                     rawHex: raw.map { String(format: "%02x", $0) }.joined()
                 )

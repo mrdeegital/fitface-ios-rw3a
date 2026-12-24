@@ -58,4 +58,13 @@ final class XiaomiProtobufTests: XCTestCase {
         }
         XCTAssertEqual(status255, 255)
     }
+
+    func testInstallAckParsesRW3AField9Response() throws {
+        // Exact CMD 4:4 response captured from Redmi Watch 3 Active FW 2.7.92.
+        let raw = Data([0x08,0x04,0x10,0x04,0x32,0x12,0x4a,0x10,0x0a,0x09,0x38,0x37,0x36,0x37,0x36,0x32,0x37,0x34,0x34,0x10,0x00,0x20,0x80,0x20])
+        guard case let .watchFaceInstallAck(status, _, _) = try XiaomiProtobuf.parseIncomingCommand(raw) else {
+            return XCTFail("expected install ack")
+        }
+        XCTAssertEqual(status, 0)
+    }
 }
