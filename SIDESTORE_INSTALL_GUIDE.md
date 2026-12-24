@@ -1,101 +1,79 @@
-# Panduan Instalasi FitFace iOS melalui SideStore (iPhone 12)
+# Panduan Build & Instalasi FitFace-iOS Standalone melalui SideStore (iPhone 12)
 
-Panduan ini menjelaskan langkah lengkap mulai dari mendapatkan file **`FitFace-iOS.ipa`** yang valid untuk arsitektur **iOS ARM64** hingga memasangnya di **iPhone 12** menggunakan **SideStore** (akun Apple Developer gratis, tanpa jailbreak, tanpa paid entitlements) dan menggunakannya bersama **Redmi Watch 3 Active (`M2235W1`, `8C:CE:FD:E5:11:7E`)**.
-
----
-
-## 1. Mengapa IPA Dibangun via GitHub Actions macOS Runner?
-
-Komputer workspace saat ini menjalankan **Windows 11** tanpa macOS/Xcode, sedangkan kompilasi biner native **iOS ARM64 (`iphoneos`)** secara teknis wajib menggunakan toolchain **Apple Xcode** di macOS.
-
-Oleh karena itu, proyek ini menyertakan:
-- Project Xcode lengkap siap pakai: `FitFaceiOS.xcodeproj` (+ `project.yml` XcodeGen).
-- Workflow otomatis GitHub Actions macOS (`macos-15` + Xcode 16): `.github/workflows/build-ios-ipa.yml`.
-- Skrip build lokal macOS (jika Anda memiliki Mac): `scripts/build_ipa_macos.sh`.
+Panduan ini telah diperbarui untuk arsitektur **FitFace-iOS Standalone v2.0** — aplikasi iOS native yang dirancang khusus untuk **mengimpor dan memasang custom watch face langsung dari local files iPhone ke Redmi Watch 3 Active (`M2235W1`) melalui Bluetooth LE tanpa perlu membuka Mi Fitness untuk penggunaan sehari-hari**.
 
 ---
 
-## 2. Cara Menghasilkan & Mengunduh `FitFace-iOS.ipa` (Gratis via GitHub Actions)
+## 1. Mendapatkan File `FitFace-iOS.ipa` (ARM64 Physical Device)
 
-### Opsi A — GitHub Actions (Tanpa Mac, 100% Gratis)
+Karena workspace lokal menggunakan Windows 11 (tanpa macOS/Xcode), kompilasi biner ARM64 iOS dilakukan secara otomatis dan gratis melalui **GitHub Actions `macos-15` runner (Xcode 16)** yang telah disiapkan di `.github/workflows/build-ios-ipa.yml`.
 
-1. Buat repository GitHub baru (boleh **Private** atau **Public**), misalnya `fitface-ios-rw3a`.
-2. Push folder `fitface-ios/` (atau seluruh workspace `miwatch/`) ke repository tersebut:
+### Opsi A — Otomatis via GitHub Actions (Direkomendasikan, Tanpa Mac)
+1. Buat repository GitHub baru (boleh **Private**), misalnya `FitFace-iOS-RW3A`.
+2. Push isi folder `FitFace-iOS/` (atau seluruh workspace) ke GitHub:
    ```powershell
-   cd c:\Users\Administrator\Downloads\miwatch\fitface-ios
+   cd c:\Users\Administrator\Downloads\miwatch\FitFace-iOS
    git init
    git add .
-   git commit -m "Initial FitFace iOS for Redmi Watch 3 Active"
+   git commit -m "FitFace-iOS Standalone v2.0 for Redmi Watch 3 Active"
    git branch -M main
-   git remote add origin https://github.com/<USERNAME>/fitface-ios-rw3a.git
+   git remote add origin https://github.com/<USERNAME>/FitFace-iOS-RW3A.git
    git push -u origin main
    ```
-3. Buka repository Anda di browser → tab **Actions** → pilih workflow **Build FitFace iOS IPA (SideStore ARM64)** → jika belum berjalan otomatis, klik **Run workflow**.
-4. Workflow akan otomatis:
-   - Menjalankan seluruh unit test **XCTest** di iOS Simulator (`XiaomiCryptoTests`, `XiaomiProtobufTests`, `WatchFaceValidatorTests`, `MiBeaconParserTests`, `XiaomiChannelV1Tests`).
-   - Mengompilasi `FitFaceiOS.app` untuk arsitektur fisik **`arm64`** (`-sdk iphoneos`, unsigned untuk SideStore re-signing).
-   - Memverifikasi `lipo -info` (`arm64`), `Info.plist`, dan keberadaan `TVA_Loki_TemPad_RW3A.bin`.
-   - Mengemas `Payload/FitFaceiOS.app` menjadi **`FitFace-iOS.ipa`** + `FitFace-iOS.ipa.sha256`.
-5. Setelah status hijau (**Succeeded**), gulir ke bagian **Artifacts** dan unduh **`FitFace-iOS-IPA`** (berisi `FitFace-iOS.ipa`).
-6. *(Opsional)* Jika Anda push tag versi (contoh: `git tag v1.0.0 && git push origin v1.0.0`), GitHub Actions otomatis membuat halaman **Releases** dengan tautan unduh langsung `FitFace-iOS.ipa` di iPhone!
+3. Buka tab **Actions** → pilih workflow **Build FitFace-iOS Standalone IPA (SideStore ARM64)** → klik **Run workflow** (jika belum berjalan otomatis).
+4. Workflow otomatis mengeksekusi:
+   - **6 suite `XCTest`** di iOS Simulator (`XiaomiCryptoTests`, `XiaomiProtobufTests`, `WatchFaceParserTests` + `V3BitmapDecoder`, `MiBeaconParserTests`, `XiaomiChannelV1Tests`, `WatchFaceTransferAndStorageTests`).
+   - Build Release ARM64 untuk perangkat fisik (`-sdk iphoneos`, unsigned agar dapat di-sign ulang oleh SideStore).
+   - Validasi arsitektur `lipo -info` (`arm64`), `Info.plist`, dan keberadaan `TVA_Loki_TemPad_RW3A.bin` di dalam bundle.
+   - Pengemasan `Payload/FitFaceiOS.app` → **`FitFace-iOS.ipa`** + `FitFace-iOS.ipa.sha256`.
+5. Unduh artifact **`FitFace-iOS-IPA`** (ekstrak ZIP untuk mendapatkan `FitFace-iOS.ipa`).
+6. *(Opsional)* Buat tag rilis (`git tag v2.0.0 && git push origin v2.0.0`) agar `FitFace-iOS.ipa` langsung muncul di halaman **Releases** untuk diunduh langsung dari Safari iPhone 12.
 
-### Opsi B — Build Langsung di macOS (Jika Tersedia Mac dengan Xcode 16)
-
+### Opsi B — Build Lokal di macOS (Jika Menggunakan Mac dengan Xcode 16)
 ```bash
-cd fitface-ios
+cd FitFace-iOS
 chmod +x scripts/build_ipa_macos.sh
 ./scripts/build_ipa_macos.sh
-# Output: fitface-ios/build/FitFace-iOS.ipa
+# Output: FitFace-iOS/build/FitFace-iOS.ipa
 ```
 
 ---
 
-## 3. Instalasi `FitFace-iOS.ipa` di iPhone 12 via SideStore
+## 2. Instalasi `FitFace-iOS.ipa` di iPhone 12 melalui SideStore
 
-### Persyaratan di iPhone 12
-- iOS **16.0** atau lebih baru (dioptimalkan untuk iPhone 12).
-- **SideStore** sudah terpasang dan aktif (dengan VPN lokal StosVPN / WireGuard aktif untuk proses signing).
-- Tersisa minimal **1 slot App ID** & **1 slot aplikasi aktif** pada akun Apple gratis Anda (FitFace iOS **hanya menggunakan 1 App ID** — tanpa app extension, tanpa App Groups, tanpa paid entitlements).
+### Persyaratan SideStore (Akun Apple Gratis)
+- iPhone 12 dengan **iOS 16.0 atau lebih baru** (teruji kompatibel dengan iOS 16/17/18).
+- **SideStore** terpasang + VPN lokal SideStore (**StosVPN** / **WireGuard**) dalam keadaan **Aktif**.
+- Tersisa minimal **1 slot aplikasi aktif** & **1 App ID** (FitFace-iOS dirancang sebagai **1 target / 1 App ID**, **0 app extension**, **0 paid entitlements**).
 
 ### Langkah Instalasi
-1. Transfer **`FitFace-iOS.ipa`** ke iPhone 12 (via AirDrop, iCloud Drive, atau langsung unduh dari GitHub Actions/Releases menggunakan Safari di iPhone ke aplikasi **Files**).
-2. Aktifkan VPN lokal SideStore (**StosVPN** / **WireGuard**) di iPhone 12.
-3. Buka aplikasi **SideStore** → tab **My Apps** → ketuk tombol **`+`** di kiri atas.
-4. Pilih file **`FitFace-iOS.ipa`** dari aplikasi **Files**.
-5. Jika SideStore menanyakan opsi *Remove App Extensions*, pilih saja tetap lanjutkan (aplikasi ini memang tidak memakai extension sehingga 100% aman di 1 App ID).
-6. Tunggu proses re-signing dan instalasi selesai (sekitar 15–30 detik).
-7. Buka **Settings → General → VPN & Device Management** (jika diminta) dan pastikan sertifikat Apple ID Anda dipercaya (**Trust**).
-8. Buka **FitFace iOS** dari Home Screen iPhone 12 dan berikan izin **Bluetooth** saat diminta.
+1. Simpan **`FitFace-iOS.ipa`** ke aplikasi **Files** di iPhone 12 (`On My iPhone` atau `iCloud Drive`).
+2. Aktifkan VPN lokal SideStore (**StosVPN** / **WireGuard**).
+3. Buka **SideStore** → tab **My Apps** → ketuk tombol **`+`** di sudut kiri atas.
+4. Pilih **`FitFace-iOS.ipa`** dari aplikasi Files.
+5. Tunggu proses signing ulang oleh SideStore selesai (15–30 detik).
+6. Jika diminta pertama kali: buka **Settings → General → VPN & Device Management** → pilih Apple ID Anda → ketuk **Trust**.
+7. Buka **FitFace iOS** dari Home Screen iPhone 12 dan izinkan akses **Bluetooth**.
 
-> **Tips Refresh 7 Hari:** SideStore dengan akun Apple gratis memerlukan refresh sertifikat setiap 7 hari sekali. Anda dapat menyegarkan **FitFace iOS** langsung dari iPhone via SideStore saat terhubung Wi-Fi + VPN lokal, tanpa perlu PC.
+> **Refresh 7 Hari:** Dengan akun Apple gratis, refresh aplikasi setiap ≤ 7 hari langsung di iPhone melalui **SideStore** (saat terhubung Wi-Fi + VPN lokal) tanpa membutuhkan komputer.
 
 ---
 
-## 4. Cara Menggunakan FitFace iOS untuk Memasang Watch Face TVA Loki
+## 3. Provisioning Awal (Satu Kali) & Penggunaan Harian Tanpa Mi Fitness
 
-Begitu dibuka pertama kali, **FitFace iOS** langsung berjalan **100% offline** dan sudah memuat paket bawaan dari **Project 1 (`TVA Loki Watch Face`)**:
-- `TVA_Loki_TemPad_RW3A.bin` (`407,088` byte, format V3 native 20-widget).
-- 3 desain `240×280` pixel-perfect untuk **Mi Fitness Photo-Dial** (`TopClock`, `BottomClock`, `CenterClock`).
+### Provisioning Awal (Hanya Sekali — Untuk Mendapatkan Xiaomi Auth Key)
+Redmi Watch 3 Active (`M2235W1`) mewajibkan autentikasi kriptografi Xiaomi BLE V1 (`HMAC-SHA256` + `AES-128-CCM`) sebelum menerima file watch face `.bin`. FitFace-iOS **tidak pernah mem-bypass proteksi kriptografi**:
+1. Pastikan Redmi Watch 3 Active Anda sudah pernah di-pair satu kali ke akun Xiaomi Anda. *(Jangan unpair / factory reset jam!)*
+2. Ambil **Xiaomi Auth Key (32 karakter hex)** sah milik perangkat Anda (misalnya melalui alat open-source lokal `Xiaomi-cloud-tokens-extractor` menggunakan akun Xiaomi Anda sendiri).
+3. Buka **FitFace iOS** → tab **Settings** → masukkan **Target MAC** (`8C:CE:FD:E5:11:7E`) dan **Xiaomi Auth Key (32 hex)** → ketuk **Simpan ke Keychain**.
 
-### Jalur 1 — Pemasangan 100% Aman Tanpa Auth Key (Direkomendasikan Sehari-Hari)
-1. Buka tab **Watch Faces** → filter **Photo-Dial** atau **TVA Loki**.
-2. Pilih salah satu desain **TVA TemPad (Top/Bottom/Center Clock Dial)**.
-3. Periksa preview `240×280` (`R55`) di bezel Redmi Watch 3 Active, lalu ketuk **Simpan ke iPhone Photos (Untuk Mi Fitness)**.
-4. Buka aplikasi resmi **Mi Fitness** → **Perangkat** → **Tampilan Jam** → **Khusus / Foto** → pilih gambar TVA yang baru disimpan → **Terapkan**.
-5. *Keunggulan:* 0% risiko, pairing Mi Fitness tetap utuh, tidak perlu Auth Key, dan bekerja 100% di iOS resmi.
-
-### Jalur 2 — Pemasangan Langsung `.bin` via Direct BLE Xiaomi V1 (Membutuhkan Auth Key Resmi)
-1. Buka tab **Settings** → pastikan Target MAC adalah `8C:CE:FD:E5:11:7E`.
-2. Masukkan **Xiaomi Auth Key (32 karakter hex)** milik perangkat Anda yang diperoleh secara sah → ketuk **Simpan ke Keychain** *(tersimpan lokal di iOS Keychain, tanpa cloud)*.
-3. Jika **Mi Fitness** sedang memegang sesi BLE aktif, tutup sementara Mi Fitness dari App Switcher (JANGAN unpair/lupakan jam di Settings iOS!).
-4. Buka tab **Device** → ketuk **Pindai BLE**.
-5. Pilih **`Redmi Watch 3 Active 117E`** (akan muncul badge `TARGET MAC` / `RW3A` hasil dekode iklan MiBeacon `0xFE95` Product ID `0x31EE`) → ketuk **Hubungkan**.
-6. Setelah layanan `0xFE95` dan `0x0055` terdeteksi, ketuk **Autentikasi Xiaomi V1 (Keychain Key)**.
-7. Setelah status menjadi **Terautentikasi (Xiaomi V1)**, buka tab **Watch Faces** → pilih **`TVA Loki TemPad (RW3A Native)`** (atau file `.bin` V3 yang Anda impor dari tab **Import**) → ketuk **Pasang ke Redmi Watch 3 Active**.
-8. Pantau progress bar transfer hingga selesai dan konfirmasi perubahan tampilan langsung di layar jam Anda.
-
-### Menambah Watch Face Baru dari Aplikasi Files iOS
-1. Simpan file `.bin` / `.face` (V3 RW3A) atau `.png` (`240×280`) di aplikasi **Files** iPhone 12.
-2. Buka tab **Import** di **FitFace iOS** → ketuk **Pilih File dari Files**.
-3. Periksa laporan **Validasi Kompatibilitas & Safety Gate** (aplikasi otomatis menolak firmware OTA, ZIP/RPK, Samsung Fit3 `.bin`, dan V2 `5A A5`).
-4. Ketuk **Simpan ke Galeri Watch Faces**.
+### Alur Penggunaan Harian (100% Lokal di iPhone, Tanpa Mi Fitness, Tanpa PC, Tanpa Android)
+1. Tutup sementara aplikasi **Mi Fitness** dari App Switcher iPhone (jangan unpair!) agar sesi BLE `0xFE95` tidak saling berebut.
+2. Buka **FitFace iOS** → tab **Home** → ketuk **Pindai BLE** (atau **Reconnect** setelah koneksi pertama).
+3. Pilih **`Redmi Watch 3 Active 117E`** (akan tampil badge **`TARGET`** / **`RW3A`** hasil dekode iklan MiBeacon `0xFE95` PID `0x31EE` + MAC `8C:CE:FD:E5:11:7E`) → ketuk **Hubungkan**.
+4. FitFace iOS otomatis menjalankan autentikasi **Xiaomi BLE V1** memakai kunci di Keychain hingga status berubah menjadi **`Siap Install (Xiaomi V1)`**.
+5. Buka tab **Import** → ketuk **Pilih File dari Files** (`On My iPhone` / `iCloud Drive`) atau gunakan **Share Sheet** dari aplikasi Files untuk memilih file `.bin` / `.face` (atau gunakan **`TVA Loki TemPad (RW3A)`** yang sudah tersedia di tab **Library**).
+6. Periksa **preview bitmap asli** hasil dekode langsung dari file `.bin` dan hasil **Safety Gate** (`SIAP INSTALL`) → ketuk **Simpan & Lanjut ke Install BLE**.
+7. Pada tab **Install**, pastikan seluruh **Pre-Flight Checklist** hijau → ketuk **Install ke Redmi Watch 3 Active**.
+8. Pantau progress transfer real-time (chunk, KB/s, aktivasi `CMD 4:1`, verifikasi daftar `CMD 4:0`) hingga selesai dan watch face aktif di layar jam.
+9. Untuk mengganti ke watch face lain di kemudian hari, cukup buka tab **Library** → ketuk **Install / Reinstall** atau ganti langsung watch face yang sudah tersimpan di jam lewat tab **Home** — tanpa membuka Mi Fitness.

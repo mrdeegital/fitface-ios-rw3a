@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Local macOS build script for FitFace iOS (SideStore-compatible unsigned ARM64 IPA)
+# Local macOS build script for FitFace-iOS Standalone (SideStore-compatible unsigned ARM64 IPA)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_DIR"
-python3 scripts/restore_bundled_assets.py
 
 echo "=== [1/3] Building Release ARM64 FitFaceiOS.app ==="
 xcodebuild build \
@@ -24,7 +23,7 @@ xcodebuild build \
 APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/FitFaceiOS.app"
 test -d "$APP_PATH"
 
-echo "=== [2/3] Verifying ARM64 binary & bundled Project 1 TVA assets ==="
+echo "=== [2/3] Verifying ARM64 slice & bundled TVA_Loki_TemPad_RW3A.bin ==="
 lipo -info "$APP_PATH/FitFaceiOS"
 test -f "$APP_PATH/TVA_Loki_TemPad_RW3A.bin" || test -f "$APP_PATH/BundledWatchFaces/TVA_Loki_TemPad_RW3A.bin"
 

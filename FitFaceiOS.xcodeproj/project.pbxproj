@@ -7,89 +7,97 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		5FE17458660E6DD087D1B65E /* BLEWatchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F7D04A488FE4F8FA4FE60DE /* BLEWatchManager.swift */; };
-		0C21C72AA360A2E13EB39F0F /* XiaomiCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 454C419E500F247C847F00EC /* XiaomiCrypto.swift */; };
-		A5EBE99AE7EB0F1FAF579530 /* MiBeaconParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 416970001A49BD339BF641FE /* MiBeaconParser.swift */; };
-		D22CE2FB96D3A7803899CBD1 /* WatchFaceValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54262CEBF83EA1F2DAA773E /* WatchFaceValidator.swift */; };
-		47807087466BE1D0153377CA /* WatchFaceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01DA3C498E7BA29F0A7D918D /* WatchFaceModels.swift */; };
-		8D78F7AFB6E84385719F84A4 /* XiaomiChannelV1.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16E2303F292E7CA87AC7811 /* XiaomiChannelV1.swift */; };
-		835FD70B9F38CF57A8A8781A /* XiaomiProtobuf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78259B72504D33C07EE01868 /* XiaomiProtobuf.swift */; };
-		465C9EECD8B7F456F9124316 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 159BA48CFDB0C92C3116CE11 /* KeychainStore.swift */; };
-		E1664BBD05FCB0185AD00078 /* PhotoLibraryExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74B1C0F90BD306F1D1B0A4CD /* PhotoLibraryExporter.swift */; };
-		711DAA2841797F0B88583006 /* WatchFaceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E951367CB21BC8DE204A5B8 /* WatchFaceStore.swift */; };
-		3056ECAB80A57C281724E591 /* FitFaceiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EFAAEDE48BF96CB8E0D6C00 /* FitFaceiOSApp.swift */; };
-		6AAAA2D803D75692E2C4D370 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9838CB7D419689CF1CF934A /* MainTabView.swift */; };
-		A7694213C661AF42D644C05F /* TVATheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2074059B3B74A6A485C32125 /* TVATheme.swift */; };
-		1B0F2F35C45A3209368CD3D1 /* DeviceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A43E36EC7BBA05598EEA63E /* DeviceView.swift */; };
-		728BCFD0DD520B8BE55DCC10 /* ImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FE6988465B069E4D610576 /* ImportView.swift */; };
-		85D1AA109F22781CDE1D2F81 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 903806BF21CE1AB6A035B9EC /* SettingsView.swift */; };
-		8767E39D9D227DBF5401D789 /* WatchFacesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB83EEAEFE4B5E5461B62E06 /* WatchFacesView.swift */; };
-		74CD1FFF9C688B844E7DE5DD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 38C2B301D1F786B5D19AA9D6 /* Assets.xcassets */; };
-		E41301DE350B2CBF8A77AAC2 /* TVA_Loki_MiFitness_BottomClock_240x280.png in Resources */ = {isa = PBXBuildFile; fileRef = 31A699E0545F397D0270BF89 /* TVA_Loki_MiFitness_BottomClock_240x280.png */; };
-		454CE2300AAF1E53E155977E /* TVA_Loki_MiFitness_CenterClock_240x280.png in Resources */ = {isa = PBXBuildFile; fileRef = 7ED8169D37844CDBC0CFF793 /* TVA_Loki_MiFitness_CenterClock_240x280.png */; };
-		77885360F632C7D17C118366 /* TVA_Loki_MiFitness_TopClock_240x280.png in Resources */ = {isa = PBXBuildFile; fileRef = DCEE494C7D7F1A3BD82648E0 /* TVA_Loki_MiFitness_TopClock_240x280.png */; };
-		3F929BFFB1559A51F79FDD24 /* TVA_Loki_TemPad_RW3A.bin in Resources */ = {isa = PBXBuildFile; fileRef = 360B488FE5BA589D1F22B9B1 /* TVA_Loki_TemPad_RW3A.bin */; };
-		3FE6E0C09DDF5510BA318264 /* TVA_Loki_TemPad_RW3A_preview.png in Resources */ = {isa = PBXBuildFile; fileRef = 874C0AE52EB62AC63D41812D /* TVA_Loki_TemPad_RW3A_preview.png */; };
-		2D64FCAA59B1FFA632287B98 /* MiBeaconParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5408024C1938421D32733BB4 /* MiBeaconParserTests.swift */; };
-		130AC5E330B66ADE9A5C692A /* WatchFaceValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F357E2B75360C305A36576A3 /* WatchFaceValidatorTests.swift */; };
-		25BCBED6AE07E02921BEDC47 /* XiaomiChannelV1Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91DC4C3664BB20110F47398E /* XiaomiChannelV1Tests.swift */; };
-		002E2476FFBD77BDEBD57B7A /* XiaomiCryptoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A2DE2C746B16DE98C3E60E /* XiaomiCryptoTests.swift */; };
-		364C217612B134928352FED6 /* XiaomiProtobufTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A47CDE5C86127A89A7B5D030 /* XiaomiProtobufTests.swift */; };
+		20EA92D580EB8DD1CF40BE3F /* FitFaceiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 847E2BE4D3B8CB3E1E30C1E6 /* FitFaceiOSApp.swift */; };
+		D86DE314662DC4F1ABB727B0 /* WatchFaceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF31EEE7313623332B694A8C /* WatchFaceModels.swift */; };
+		E878ABDDC28E297F157379EF /* DiagnosticLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC57276565D5D2AAC368CB01 /* DiagnosticLogger.swift */; };
+		22F925C36CDE4703EE7C884F /* MiBeaconParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3B5AE76135F3021DBF93765 /* MiBeaconParser.swift */; };
+		393303D26494885D8D90883C /* V3BitmapDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4185E49887891E38D006549 /* V3BitmapDecoder.swift */; };
+		913A915CE1D148F5DD2D8C30 /* WatchFaceParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67F5F5BE38BF257B8A02853E /* WatchFaceParser.swift */; };
+		7B7C1A08008B5949E2C86CC5 /* KeychainAuthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 315B54A4B55EC8167CEE6335 /* KeychainAuthStore.swift */; };
+		7D1ECEF30C1E638F35A16633 /* XiaomiAuthCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = DED98A0954348689CCA75945 /* XiaomiAuthCoordinator.swift */; };
+		6FD1F79AE520AF11986556B4 /* XiaomiCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB45106D3BE41713B59806A7 /* XiaomiCrypto.swift */; };
+		AAB7B3DCFD8779AB6E687DBA /* XiaomiChannelV1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78A206DD3D033C813C6E5235 /* XiaomiChannelV1.swift */; };
+		93487A12EBC96F179D2E638E /* XiaomiProtobuf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90599AF721A790B4A8BC2132 /* XiaomiProtobuf.swift */; };
+		0E674AF415899241D6116DF9 /* CoreBluetoothTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B505501C96068232DEAC0A6 /* CoreBluetoothTransport.swift */; };
+		6496A63363E607EE6F342BA8 /* WatchFaceTransferEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1105E1E65D34B4A99F9C953 /* WatchFaceTransferEngine.swift */; };
+		0451202ADBFD25668E59720E /* CoreDataStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8F21546E482C9A5C480E807 /* CoreDataStack.swift */; };
+		FBE564E39113A21E3AA85A2A /* WatchFaceLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C9D5B36A1B3C457330E6818 /* WatchFaceLibraryStore.swift */; };
+		B7533D7B30FDED1433CA2D1D /* WatchDeviceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D0B563EBCC86A074BE60E1 /* WatchDeviceManager.swift */; };
+		95E01FFA1EEBBC33F7133CF8 /* DiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83BF541916B1CC16A4AABD49 /* DiagnosticsView.swift */; };
+		A40E91B4E70E6D260ADBB98F /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C88BC4A9D4CB4FCA85DAA1ED /* HomeView.swift */; };
+		DCC9F12ED59B1503D6183434 /* ImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFFD880DF3BEAEE543C132E6 /* ImportView.swift */; };
+		33C9EBA7D19A0DC08AF9EF1B /* InstallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 317BF9D0930FD4AE82BDCF53 /* InstallView.swift */; };
+		C18F7B7FE05920D6A456B280 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7BAF2030CF8D5343D567E8D /* LibraryView.swift */; };
+		9D080F5ECEEDBDB4564E2863 /* MainNavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3C05D3FAB62F37AF4964128 /* MainNavigationView.swift */; };
+		ABDA28CEFB9F29292F766550 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CFD116E067D40CAC106A03C /* SettingsView.swift */; };
+		DC99BE61DA13E411DCCF242C /* TVATheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C409334B818615B940C6308 /* TVATheme.swift */; };
+		83C7FC315DA7B1873CEC9017 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 758ABF53BE0A872888858984 /* Assets.xcassets */; };
+		9BA8E98F4229305C8C7DFDF1 /* TVA_Loki_TemPad_RW3A.bin in Resources */ = {isa = PBXBuildFile; fileRef = A7BE02BF3558928AB37FB15C /* TVA_Loki_TemPad_RW3A.bin */; };
+		128356F202EC3D15BF2BCFAA /* MiBeaconParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 197D5A320EBC982E9AA70CE7 /* MiBeaconParserTests.swift */; };
+		D0F8102E619664F768B88B47 /* WatchFaceParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF6F5F577020D53B927803EE /* WatchFaceParserTests.swift */; };
+		4B6191638D38043E929D0192 /* WatchFaceTransferAndStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A53301280C69511F010EB40D /* WatchFaceTransferAndStorageTests.swift */; };
+		1EAA07B5061AB273C1D02C64 /* XiaomiChannelV1Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC521317FA5FAF7BC31C0AC1 /* XiaomiChannelV1Tests.swift */; };
+		7818BC1651C805AD8C1D5500 /* XiaomiCryptoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ACE29579A4AF1035CF468B0 /* XiaomiCryptoTests.swift */; };
+		F09D0AFF390C7ADE1EF0CEBD /* XiaomiProtobufTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ED961D2F0310FCA4ADA3ED1 /* XiaomiProtobufTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		8A0EC84552A8DAA4FE51874B /* PBXContainerItemProxy */ = {
+		A053A90DBE46863899D81767 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = B4660D5743B1DDBB61FBAF6D /* Project object */;
+			containerPortal = 94B40CA83E6DAC88155254D2 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 8870FD2F4BBC5AC4B14A9A87;
+			remoteGlobalIDString = 7B96906EF87F95CE28430098;
 			remoteInfo = FitFaceiOS;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		F994EAA6FB3EABE53C69C9FA /* FitFaceiOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FitFaceiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		FC6928F970F7A700A6E3C0FB /* FitFaceiOSTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FitFaceiOSTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		8F7D04A488FE4F8FA4FE60DE /* BLEWatchManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BLEWatchManager.swift"; path = "FitFaceiOS/Core/Bluetooth/BLEWatchManager.swift"; sourceTree = SOURCE_ROOT; };
-		454C419E500F247C847F00EC /* XiaomiCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "XiaomiCrypto.swift"; path = "FitFaceiOS/Core/Crypto/XiaomiCrypto.swift"; sourceTree = SOURCE_ROOT; };
-		416970001A49BD339BF641FE /* MiBeaconParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MiBeaconParser.swift"; path = "FitFaceiOS/Core/Format/MiBeaconParser.swift"; sourceTree = SOURCE_ROOT; };
-		B54262CEBF83EA1F2DAA773E /* WatchFaceValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WatchFaceValidator.swift"; path = "FitFaceiOS/Core/Format/WatchFaceValidator.swift"; sourceTree = SOURCE_ROOT; };
-		01DA3C498E7BA29F0A7D918D /* WatchFaceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WatchFaceModels.swift"; path = "FitFaceiOS/Core/Models/WatchFaceModels.swift"; sourceTree = SOURCE_ROOT; };
-		D16E2303F292E7CA87AC7811 /* XiaomiChannelV1.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "XiaomiChannelV1.swift"; path = "FitFaceiOS/Core/Protocol/XiaomiChannelV1.swift"; sourceTree = SOURCE_ROOT; };
-		78259B72504D33C07EE01868 /* XiaomiProtobuf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "XiaomiProtobuf.swift"; path = "FitFaceiOS/Core/Protocol/XiaomiProtobuf.swift"; sourceTree = SOURCE_ROOT; };
-		159BA48CFDB0C92C3116CE11 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "KeychainStore.swift"; path = "FitFaceiOS/Core/Storage/KeychainStore.swift"; sourceTree = SOURCE_ROOT; };
-		74B1C0F90BD306F1D1B0A4CD /* PhotoLibraryExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PhotoLibraryExporter.swift"; path = "FitFaceiOS/Core/Storage/PhotoLibraryExporter.swift"; sourceTree = SOURCE_ROOT; };
-		7E951367CB21BC8DE204A5B8 /* WatchFaceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WatchFaceStore.swift"; path = "FitFaceiOS/Core/Storage/WatchFaceStore.swift"; sourceTree = SOURCE_ROOT; };
-		9EFAAEDE48BF96CB8E0D6C00 /* FitFaceiOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FitFaceiOSApp.swift"; path = "FitFaceiOS/FitFaceiOSApp.swift"; sourceTree = SOURCE_ROOT; };
-		D9838CB7D419689CF1CF934A /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MainTabView.swift"; path = "FitFaceiOS/UI/MainTabView.swift"; sourceTree = SOURCE_ROOT; };
-		2074059B3B74A6A485C32125 /* TVATheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TVATheme.swift"; path = "FitFaceiOS/UI/Theme/TVATheme.swift"; sourceTree = SOURCE_ROOT; };
-		7A43E36EC7BBA05598EEA63E /* DeviceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "DeviceView.swift"; path = "FitFaceiOS/UI/Views/DeviceView.swift"; sourceTree = SOURCE_ROOT; };
-		38FE6988465B069E4D610576 /* ImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ImportView.swift"; path = "FitFaceiOS/UI/Views/ImportView.swift"; sourceTree = SOURCE_ROOT; };
-		903806BF21CE1AB6A035B9EC /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SettingsView.swift"; path = "FitFaceiOS/UI/Views/SettingsView.swift"; sourceTree = SOURCE_ROOT; };
-		BB83EEAEFE4B5E5461B62E06 /* WatchFacesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WatchFacesView.swift"; path = "FitFaceiOS/UI/Views/WatchFacesView.swift"; sourceTree = SOURCE_ROOT; };
-		9B8E491DF2779D6EF144F5D1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "FitFaceiOS/Info.plist"; sourceTree = SOURCE_ROOT; };
-		38C2B301D1F786B5D19AA9D6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "FitFaceiOS/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
-		31A699E0545F397D0270BF89 /* TVA_Loki_MiFitness_BottomClock_240x280.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "TVA_Loki_MiFitness_BottomClock_240x280.png"; path = "FitFaceiOS/Resources/BundledWatchFaces/TVA_Loki_MiFitness_BottomClock_240x280.png"; sourceTree = SOURCE_ROOT; };
-		7ED8169D37844CDBC0CFF793 /* TVA_Loki_MiFitness_CenterClock_240x280.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "TVA_Loki_MiFitness_CenterClock_240x280.png"; path = "FitFaceiOS/Resources/BundledWatchFaces/TVA_Loki_MiFitness_CenterClock_240x280.png"; sourceTree = SOURCE_ROOT; };
-		DCEE494C7D7F1A3BD82648E0 /* TVA_Loki_MiFitness_TopClock_240x280.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "TVA_Loki_MiFitness_TopClock_240x280.png"; path = "FitFaceiOS/Resources/BundledWatchFaces/TVA_Loki_MiFitness_TopClock_240x280.png"; sourceTree = SOURCE_ROOT; };
-		360B488FE5BA589D1F22B9B1 /* TVA_Loki_TemPad_RW3A.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; name = "TVA_Loki_TemPad_RW3A.bin"; path = "FitFaceiOS/Resources/BundledWatchFaces/TVA_Loki_TemPad_RW3A.bin"; sourceTree = SOURCE_ROOT; };
-		874C0AE52EB62AC63D41812D /* TVA_Loki_TemPad_RW3A_preview.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "TVA_Loki_TemPad_RW3A_preview.png"; path = "FitFaceiOS/Resources/BundledWatchFaces/TVA_Loki_TemPad_RW3A_preview.png"; sourceTree = SOURCE_ROOT; };
-		5408024C1938421D32733BB4 /* MiBeaconParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MiBeaconParserTests.swift"; path = "FitFaceiOSTests/MiBeaconParserTests.swift"; sourceTree = SOURCE_ROOT; };
-		F357E2B75360C305A36576A3 /* WatchFaceValidatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WatchFaceValidatorTests.swift"; path = "FitFaceiOSTests/WatchFaceValidatorTests.swift"; sourceTree = SOURCE_ROOT; };
-		91DC4C3664BB20110F47398E /* XiaomiChannelV1Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "XiaomiChannelV1Tests.swift"; path = "FitFaceiOSTests/XiaomiChannelV1Tests.swift"; sourceTree = SOURCE_ROOT; };
-		D3A2DE2C746B16DE98C3E60E /* XiaomiCryptoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "XiaomiCryptoTests.swift"; path = "FitFaceiOSTests/XiaomiCryptoTests.swift"; sourceTree = SOURCE_ROOT; };
-		A47CDE5C86127A89A7B5D030 /* XiaomiProtobufTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "XiaomiProtobufTests.swift"; path = "FitFaceiOSTests/XiaomiProtobufTests.swift"; sourceTree = SOURCE_ROOT; };
+		C88227ED8932E50690CAC1FD /* FitFaceiOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FitFaceiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		71BAB15951DBB0DDDDDB6C8C /* FitFaceiOSTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FitFaceiOSTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		847E2BE4D3B8CB3E1E30C1E6 /* FitFaceiOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FitFaceiOSApp.swift"; path = "App/FitFaceiOSApp.swift"; sourceTree = SOURCE_ROOT; };
+		BF31EEE7313623332B694A8C /* WatchFaceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WatchFaceModels.swift"; path = "Models/WatchFaceModels.swift"; sourceTree = SOURCE_ROOT; };
+		BC57276565D5D2AAC368CB01 /* DiagnosticLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "DiagnosticLogger.swift"; path = "Diagnostics/DiagnosticLogger.swift"; sourceTree = SOURCE_ROOT; };
+		E3B5AE76135F3021DBF93765 /* MiBeaconParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MiBeaconParser.swift"; path = "WatchFaceParser/MiBeaconParser.swift"; sourceTree = SOURCE_ROOT; };
+		A4185E49887891E38D006549 /* V3BitmapDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "V3BitmapDecoder.swift"; path = "WatchFaceParser/V3BitmapDecoder.swift"; sourceTree = SOURCE_ROOT; };
+		67F5F5BE38BF257B8A02853E /* WatchFaceParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WatchFaceParser.swift"; path = "WatchFaceParser/WatchFaceParser.swift"; sourceTree = SOURCE_ROOT; };
+		315B54A4B55EC8167CEE6335 /* KeychainAuthStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "KeychainAuthStore.swift"; path = "Authentication/KeychainAuthStore.swift"; sourceTree = SOURCE_ROOT; };
+		DED98A0954348689CCA75945 /* XiaomiAuthCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "XiaomiAuthCoordinator.swift"; path = "Authentication/XiaomiAuthCoordinator.swift"; sourceTree = SOURCE_ROOT; };
+		CB45106D3BE41713B59806A7 /* XiaomiCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "XiaomiCrypto.swift"; path = "Authentication/XiaomiCrypto.swift"; sourceTree = SOURCE_ROOT; };
+		78A206DD3D033C813C6E5235 /* XiaomiChannelV1.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "XiaomiChannelV1.swift"; path = "DeviceProtocol/XiaomiChannelV1.swift"; sourceTree = SOURCE_ROOT; };
+		90599AF721A790B4A8BC2132 /* XiaomiProtobuf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "XiaomiProtobuf.swift"; path = "DeviceProtocol/XiaomiProtobuf.swift"; sourceTree = SOURCE_ROOT; };
+		1B505501C96068232DEAC0A6 /* CoreBluetoothTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CoreBluetoothTransport.swift"; path = "Bluetooth/CoreBluetoothTransport.swift"; sourceTree = SOURCE_ROOT; };
+		D1105E1E65D34B4A99F9C953 /* WatchFaceTransferEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WatchFaceTransferEngine.swift"; path = "WatchFaceTransfer/WatchFaceTransferEngine.swift"; sourceTree = SOURCE_ROOT; };
+		B8F21546E482C9A5C480E807 /* CoreDataStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CoreDataStack.swift"; path = "Storage/CoreDataStack.swift"; sourceTree = SOURCE_ROOT; };
+		3C9D5B36A1B3C457330E6818 /* WatchFaceLibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WatchFaceLibraryStore.swift"; path = "Storage/WatchFaceLibraryStore.swift"; sourceTree = SOURCE_ROOT; };
+		F1D0B563EBCC86A074BE60E1 /* WatchDeviceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WatchDeviceManager.swift"; path = "DeviceManager/WatchDeviceManager.swift"; sourceTree = SOURCE_ROOT; };
+		83BF541916B1CC16A4AABD49 /* DiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "DiagnosticsView.swift"; path = "Views/DiagnosticsView.swift"; sourceTree = SOURCE_ROOT; };
+		C88BC4A9D4CB4FCA85DAA1ED /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "HomeView.swift"; path = "Views/HomeView.swift"; sourceTree = SOURCE_ROOT; };
+		CFFD880DF3BEAEE543C132E6 /* ImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ImportView.swift"; path = "Views/ImportView.swift"; sourceTree = SOURCE_ROOT; };
+		317BF9D0930FD4AE82BDCF53 /* InstallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "InstallView.swift"; path = "Views/InstallView.swift"; sourceTree = SOURCE_ROOT; };
+		B7BAF2030CF8D5343D567E8D /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LibraryView.swift"; path = "Views/LibraryView.swift"; sourceTree = SOURCE_ROOT; };
+		F3C05D3FAB62F37AF4964128 /* MainNavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MainNavigationView.swift"; path = "Views/MainNavigationView.swift"; sourceTree = SOURCE_ROOT; };
+		2CFD116E067D40CAC106A03C /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SettingsView.swift"; path = "Views/SettingsView.swift"; sourceTree = SOURCE_ROOT; };
+		0C409334B818615B940C6308 /* TVATheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TVATheme.swift"; path = "Views/Theme/TVATheme.swift"; sourceTree = SOURCE_ROOT; };
+		8A74DB2F7EC9109011C205C5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "Resources/Info.plist"; sourceTree = SOURCE_ROOT; };
+		758ABF53BE0A872888858984 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "Resources/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
+		A7BE02BF3558928AB37FB15C /* TVA_Loki_TemPad_RW3A.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; name = "TVA_Loki_TemPad_RW3A.bin"; path = "Resources/BundledWatchFaces/TVA_Loki_TemPad_RW3A.bin"; sourceTree = SOURCE_ROOT; };
+		197D5A320EBC982E9AA70CE7 /* MiBeaconParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MiBeaconParserTests.swift"; path = "Tests/MiBeaconParserTests.swift"; sourceTree = SOURCE_ROOT; };
+		DF6F5F577020D53B927803EE /* WatchFaceParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WatchFaceParserTests.swift"; path = "Tests/WatchFaceParserTests.swift"; sourceTree = SOURCE_ROOT; };
+		A53301280C69511F010EB40D /* WatchFaceTransferAndStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WatchFaceTransferAndStorageTests.swift"; path = "Tests/WatchFaceTransferAndStorageTests.swift"; sourceTree = SOURCE_ROOT; };
+		AC521317FA5FAF7BC31C0AC1 /* XiaomiChannelV1Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "XiaomiChannelV1Tests.swift"; path = "Tests/XiaomiChannelV1Tests.swift"; sourceTree = SOURCE_ROOT; };
+		4ACE29579A4AF1035CF468B0 /* XiaomiCryptoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "XiaomiCryptoTests.swift"; path = "Tests/XiaomiCryptoTests.swift"; sourceTree = SOURCE_ROOT; };
+		9ED961D2F0310FCA4ADA3ED1 /* XiaomiProtobufTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "XiaomiProtobufTests.swift"; path = "Tests/XiaomiProtobufTests.swift"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		D44C32D28329365E85BBC58F /* Frameworks */ = {
+		22D963F9ABA5EE6B32A283AC /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		640E7AB26186697878F8DBB4 /* Frameworks */ = {
+		CDD324832106039F53F63F37 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -99,71 +107,155 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		0FD58DD79273350631FE349C = {
+		3B79CA81F5A23886187A2743 = {
 			isa = PBXGroup;
 			children = (
-				080E4C7C7458B0CF7DD711FD /* FitFaceiOS */,
-				4D219D9CF587CA86B326EF49 /* BundledWatchFaces */,
-				68898E9AD7AC2946AB2AC503 /* FitFaceiOSTests */,
-				1C05861575A33550794566A5 /* Products */,
+				125DEC0F63C7F97DCE9197EA /* App */,
+				F8BB0E7E1DA2A733A0F8E7D7 /* Models */,
+				F99143ECCAFBDBA66F8905AD /* Diagnostics */,
+				D4B3EE6D38020E0AEF810CAE /* WatchFaceParser */,
+				998FB91C4FD60262DDC00DB8 /* Authentication */,
+				E16B26F822DBED9094702507 /* DeviceProtocol */,
+				C10FF4F094E83B3A5FE2195F /* Bluetooth */,
+				92C768D76E143CA7EC276AA9 /* WatchFaceTransfer */,
+				7BEB1B97C2FDFB206AD64C7B /* Storage */,
+				B3B662F2647B847240C0E3E3 /* DeviceManager */,
+				D8A2A427CAB62895A6BBB2D4 /* Views */,
+				4ADE3B55E14E2CCAF30083BC /* Resources */,
+				809031F4D7330C324A742EF3 /* Tests */,
+				9A26512CB085A635D3A328AB /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		080E4C7C7458B0CF7DD711FD /* FitFaceiOS */ = {
+		125DEC0F63C7F97DCE9197EA /* App */ = {
 			isa = PBXGroup;
 			children = (
-				8F7D04A488FE4F8FA4FE60DE /* BLEWatchManager.swift */,
-				454C419E500F247C847F00EC /* XiaomiCrypto.swift */,
-				416970001A49BD339BF641FE /* MiBeaconParser.swift */,
-				B54262CEBF83EA1F2DAA773E /* WatchFaceValidator.swift */,
-				01DA3C498E7BA29F0A7D918D /* WatchFaceModels.swift */,
-				D16E2303F292E7CA87AC7811 /* XiaomiChannelV1.swift */,
-				78259B72504D33C07EE01868 /* XiaomiProtobuf.swift */,
-				159BA48CFDB0C92C3116CE11 /* KeychainStore.swift */,
-				74B1C0F90BD306F1D1B0A4CD /* PhotoLibraryExporter.swift */,
-				7E951367CB21BC8DE204A5B8 /* WatchFaceStore.swift */,
-				9EFAAEDE48BF96CB8E0D6C00 /* FitFaceiOSApp.swift */,
-				D9838CB7D419689CF1CF934A /* MainTabView.swift */,
-				2074059B3B74A6A485C32125 /* TVATheme.swift */,
-				7A43E36EC7BBA05598EEA63E /* DeviceView.swift */,
-				38FE6988465B069E4D610576 /* ImportView.swift */,
-				903806BF21CE1AB6A035B9EC /* SettingsView.swift */,
-				BB83EEAEFE4B5E5461B62E06 /* WatchFacesView.swift */,
-				9B8E491DF2779D6EF144F5D1 /* Info.plist */,
-				38C2B301D1F786B5D19AA9D6 /* Assets.xcassets */,
+				847E2BE4D3B8CB3E1E30C1E6 /* FitFaceiOSApp.swift */,
 			);
-			name = FitFaceiOS;
+			name = App;
 			sourceTree = "<group>";
 		};
-		4D219D9CF587CA86B326EF49 /* BundledWatchFaces */ = {
+		F8BB0E7E1DA2A733A0F8E7D7 /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				31A699E0545F397D0270BF89 /* TVA_Loki_MiFitness_BottomClock_240x280.png */,
-				7ED8169D37844CDBC0CFF793 /* TVA_Loki_MiFitness_CenterClock_240x280.png */,
-				DCEE494C7D7F1A3BD82648E0 /* TVA_Loki_MiFitness_TopClock_240x280.png */,
-				360B488FE5BA589D1F22B9B1 /* TVA_Loki_TemPad_RW3A.bin */,
-				874C0AE52EB62AC63D41812D /* TVA_Loki_TemPad_RW3A_preview.png */,
+				BF31EEE7313623332B694A8C /* WatchFaceModels.swift */,
 			);
-			name = BundledWatchFaces;
+			name = Models;
 			sourceTree = "<group>";
 		};
-		68898E9AD7AC2946AB2AC503 /* FitFaceiOSTests */ = {
+		F99143ECCAFBDBA66F8905AD /* Diagnostics */ = {
 			isa = PBXGroup;
 			children = (
-				5408024C1938421D32733BB4 /* MiBeaconParserTests.swift */,
-				F357E2B75360C305A36576A3 /* WatchFaceValidatorTests.swift */,
-				91DC4C3664BB20110F47398E /* XiaomiChannelV1Tests.swift */,
-				D3A2DE2C746B16DE98C3E60E /* XiaomiCryptoTests.swift */,
-				A47CDE5C86127A89A7B5D030 /* XiaomiProtobufTests.swift */,
+				BC57276565D5D2AAC368CB01 /* DiagnosticLogger.swift */,
 			);
-			name = FitFaceiOSTests;
+			name = Diagnostics;
 			sourceTree = "<group>";
 		};
-		1C05861575A33550794566A5 /* Products */ = {
+		D4B3EE6D38020E0AEF810CAE /* WatchFaceParser */ = {
 			isa = PBXGroup;
 			children = (
-				F994EAA6FB3EABE53C69C9FA /* FitFaceiOS.app */,
-				FC6928F970F7A700A6E3C0FB /* FitFaceiOSTests.xctest */,
+				E3B5AE76135F3021DBF93765 /* MiBeaconParser.swift */,
+				A4185E49887891E38D006549 /* V3BitmapDecoder.swift */,
+				67F5F5BE38BF257B8A02853E /* WatchFaceParser.swift */,
+			);
+			name = WatchFaceParser;
+			sourceTree = "<group>";
+		};
+		998FB91C4FD60262DDC00DB8 /* Authentication */ = {
+			isa = PBXGroup;
+			children = (
+				315B54A4B55EC8167CEE6335 /* KeychainAuthStore.swift */,
+				DED98A0954348689CCA75945 /* XiaomiAuthCoordinator.swift */,
+				CB45106D3BE41713B59806A7 /* XiaomiCrypto.swift */,
+			);
+			name = Authentication;
+			sourceTree = "<group>";
+		};
+		E16B26F822DBED9094702507 /* DeviceProtocol */ = {
+			isa = PBXGroup;
+			children = (
+				78A206DD3D033C813C6E5235 /* XiaomiChannelV1.swift */,
+				90599AF721A790B4A8BC2132 /* XiaomiProtobuf.swift */,
+			);
+			name = DeviceProtocol;
+			sourceTree = "<group>";
+		};
+		C10FF4F094E83B3A5FE2195F /* Bluetooth */ = {
+			isa = PBXGroup;
+			children = (
+				1B505501C96068232DEAC0A6 /* CoreBluetoothTransport.swift */,
+			);
+			name = Bluetooth;
+			sourceTree = "<group>";
+		};
+		92C768D76E143CA7EC276AA9 /* WatchFaceTransfer */ = {
+			isa = PBXGroup;
+			children = (
+				D1105E1E65D34B4A99F9C953 /* WatchFaceTransferEngine.swift */,
+			);
+			name = WatchFaceTransfer;
+			sourceTree = "<group>";
+		};
+		7BEB1B97C2FDFB206AD64C7B /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				B8F21546E482C9A5C480E807 /* CoreDataStack.swift */,
+				3C9D5B36A1B3C457330E6818 /* WatchFaceLibraryStore.swift */,
+			);
+			name = Storage;
+			sourceTree = "<group>";
+		};
+		B3B662F2647B847240C0E3E3 /* DeviceManager */ = {
+			isa = PBXGroup;
+			children = (
+				F1D0B563EBCC86A074BE60E1 /* WatchDeviceManager.swift */,
+			);
+			name = DeviceManager;
+			sourceTree = "<group>";
+		};
+		D8A2A427CAB62895A6BBB2D4 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				83BF541916B1CC16A4AABD49 /* DiagnosticsView.swift */,
+				C88BC4A9D4CB4FCA85DAA1ED /* HomeView.swift */,
+				CFFD880DF3BEAEE543C132E6 /* ImportView.swift */,
+				317BF9D0930FD4AE82BDCF53 /* InstallView.swift */,
+				B7BAF2030CF8D5343D567E8D /* LibraryView.swift */,
+				F3C05D3FAB62F37AF4964128 /* MainNavigationView.swift */,
+				2CFD116E067D40CAC106A03C /* SettingsView.swift */,
+				0C409334B818615B940C6308 /* TVATheme.swift */,
+			);
+			name = Views;
+			sourceTree = "<group>";
+		};
+		4ADE3B55E14E2CCAF30083BC /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				8A74DB2F7EC9109011C205C5 /* Info.plist */,
+				758ABF53BE0A872888858984 /* Assets.xcassets */,
+				A7BE02BF3558928AB37FB15C /* TVA_Loki_TemPad_RW3A.bin */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+		809031F4D7330C324A742EF3 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				197D5A320EBC982E9AA70CE7 /* MiBeaconParserTests.swift */,
+				DF6F5F577020D53B927803EE /* WatchFaceParserTests.swift */,
+				A53301280C69511F010EB40D /* WatchFaceTransferAndStorageTests.swift */,
+				AC521317FA5FAF7BC31C0AC1 /* XiaomiChannelV1Tests.swift */,
+				4ACE29579A4AF1035CF468B0 /* XiaomiCryptoTests.swift */,
+				9ED961D2F0310FCA4ADA3ED1 /* XiaomiProtobufTests.swift */,
+			);
+			name = Tests;
+			sourceTree = "<group>";
+		};
+		9A26512CB085A635D3A328AB /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C88227ED8932E50690CAC1FD /* FitFaceiOS.app */,
+				71BAB15951DBB0DDDDDB6C8C /* FitFaceiOSTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -171,13 +263,13 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		8870FD2F4BBC5AC4B14A9A87 /* FitFaceiOS */ = {
+		7B96906EF87F95CE28430098 /* FitFaceiOS */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = C9A80B26DC02DD0126C269EA /* Build configuration list for PBXNativeTarget "FitFaceiOS" */;
+			buildConfigurationList = 97137A7CAB9CD06C092D2328 /* Build configuration list for PBXNativeTarget "FitFaceiOS" */;
 			buildPhases = (
-				53A254F5864A47A407DEFCDF /* Sources */,
-				D44C32D28329365E85BBC58F /* Frameworks */,
-				3E8A540E4D1074B97C55DA31 /* Resources */,
+				2E17A8F3E0A363F1E319816C /* Sources */,
+				22D963F9ABA5EE6B32A283AC /* Frameworks */,
+				1C020075376EC8B34CBE44BC /* Resources */,
 			);
 			buildRules = (
 			);
@@ -185,47 +277,47 @@
 			);
 			name = FitFaceiOS;
 			productName = FitFaceiOS;
-			productReference = F994EAA6FB3EABE53C69C9FA /* FitFaceiOS.app */;
+			productReference = C88227ED8932E50690CAC1FD /* FitFaceiOS.app */;
 			productType = "com.apple.product-type.application";
 		};
-		8578EBAE76B717780644082C /* FitFaceiOSTests */ = {
+		75A58E622D8F8D630EB72B6E /* FitFaceiOSTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 4D9E39259772B830D850587E /* Build configuration list for PBXNativeTarget "FitFaceiOSTests" */;
+			buildConfigurationList = 3F0D681698F59A74B3788890 /* Build configuration list for PBXNativeTarget "FitFaceiOSTests" */;
 			buildPhases = (
-				77DABD77F452FBAB24A3E785 /* Sources */,
-				640E7AB26186697878F8DBB4 /* Frameworks */,
-				E44B7AC842223EBAAB736E5C /* Resources */,
+				10D8FF865D22255B93B03E46 /* Sources */,
+				CDD324832106039F53F63F37 /* Frameworks */,
+				6C1C551C159A29A2B30DDA12 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				ABA7DA690092A28D0C8358F4 /* PBXTargetDependency */,
+				2EB6412E2CA23068CD31AD5B /* PBXTargetDependency */,
 			);
 			name = FitFaceiOSTests;
 			productName = FitFaceiOSTests;
-			productReference = FC6928F970F7A700A6E3C0FB /* FitFaceiOSTests.xctest */;
+			productReference = 71BAB15951DBB0DDDDDB6C8C /* FitFaceiOSTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		B4660D5743B1DDBB61FBAF6D /* Project object */ = {
+		94B40CA83E6DAC88155254D2 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
-					8870FD2F4BBC5AC4B14A9A87 = {
+					7B96906EF87F95CE28430098 = {
 						CreatedOnToolsVersion = 16.0;
 					};
-					8578EBAE76B717780644082C = {
+					75A58E622D8F8D630EB72B6E = {
 						CreatedOnToolsVersion = 16.0;
-						TestTargetID = 8870FD2F4BBC5AC4B14A9A87;
+						TestTargetID = 7B96906EF87F95CE28430098;
 					};
 				};
 			};
-			buildConfigurationList = DF6ED2499A61BE851EA93E59 /* Build configuration list for PBXProject "FitFaceiOS" */;
+			buildConfigurationList = 7F73F5C01B328A3247C70E67 /* Build configuration list for PBXProject "FitFaceiOS" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = id;
 			hasScannedForEncodings = 0;
@@ -234,32 +326,28 @@
 				en,
 				Base,
 			);
-			mainGroup = 0FD58DD79273350631FE349C;
-			productRefGroup = 1C05861575A33550794566A5 /* Products */;
+			mainGroup = 3B79CA81F5A23886187A2743;
+			productRefGroup = 9A26512CB085A635D3A328AB /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				8870FD2F4BBC5AC4B14A9A87 /* FitFaceiOS */,
-				8578EBAE76B717780644082C /* FitFaceiOSTests */,
+				7B96906EF87F95CE28430098 /* FitFaceiOS */,
+				75A58E622D8F8D630EB72B6E /* FitFaceiOSTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		3E8A540E4D1074B97C55DA31 /* Resources */ = {
+		1C020075376EC8B34CBE44BC /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				74CD1FFF9C688B844E7DE5DD /* Assets.xcassets in Resources */,
-				E41301DE350B2CBF8A77AAC2 /* TVA_Loki_MiFitness_BottomClock_240x280.png in Resources */,
-				454CE2300AAF1E53E155977E /* TVA_Loki_MiFitness_CenterClock_240x280.png in Resources */,
-				77885360F632C7D17C118366 /* TVA_Loki_MiFitness_TopClock_240x280.png in Resources */,
-				3F929BFFB1559A51F79FDD24 /* TVA_Loki_TemPad_RW3A.bin in Resources */,
-				3FE6E0C09DDF5510BA318264 /* TVA_Loki_TemPad_RW3A_preview.png in Resources */,
+				83C7FC315DA7B1873CEC9017 /* Assets.xcassets in Resources */,
+				9BA8E98F4229305C8C7DFDF1 /* TVA_Loki_TemPad_RW3A.bin in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		E44B7AC842223EBAAB736E5C /* Resources */ = {
+		6C1C551C159A29A2B30DDA12 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -269,54 +357,62 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		53A254F5864A47A407DEFCDF /* Sources */ = {
+		2E17A8F3E0A363F1E319816C /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				5FE17458660E6DD087D1B65E /* BLEWatchManager.swift in Sources */,
-				0C21C72AA360A2E13EB39F0F /* XiaomiCrypto.swift in Sources */,
-				A5EBE99AE7EB0F1FAF579530 /* MiBeaconParser.swift in Sources */,
-				D22CE2FB96D3A7803899CBD1 /* WatchFaceValidator.swift in Sources */,
-				47807087466BE1D0153377CA /* WatchFaceModels.swift in Sources */,
-				8D78F7AFB6E84385719F84A4 /* XiaomiChannelV1.swift in Sources */,
-				835FD70B9F38CF57A8A8781A /* XiaomiProtobuf.swift in Sources */,
-				465C9EECD8B7F456F9124316 /* KeychainStore.swift in Sources */,
-				E1664BBD05FCB0185AD00078 /* PhotoLibraryExporter.swift in Sources */,
-				711DAA2841797F0B88583006 /* WatchFaceStore.swift in Sources */,
-				3056ECAB80A57C281724E591 /* FitFaceiOSApp.swift in Sources */,
-				6AAAA2D803D75692E2C4D370 /* MainTabView.swift in Sources */,
-				A7694213C661AF42D644C05F /* TVATheme.swift in Sources */,
-				1B0F2F35C45A3209368CD3D1 /* DeviceView.swift in Sources */,
-				728BCFD0DD520B8BE55DCC10 /* ImportView.swift in Sources */,
-				85D1AA109F22781CDE1D2F81 /* SettingsView.swift in Sources */,
-				8767E39D9D227DBF5401D789 /* WatchFacesView.swift in Sources */,
+				20EA92D580EB8DD1CF40BE3F /* FitFaceiOSApp.swift in Sources */,
+				D86DE314662DC4F1ABB727B0 /* WatchFaceModels.swift in Sources */,
+				E878ABDDC28E297F157379EF /* DiagnosticLogger.swift in Sources */,
+				22F925C36CDE4703EE7C884F /* MiBeaconParser.swift in Sources */,
+				393303D26494885D8D90883C /* V3BitmapDecoder.swift in Sources */,
+				913A915CE1D148F5DD2D8C30 /* WatchFaceParser.swift in Sources */,
+				7B7C1A08008B5949E2C86CC5 /* KeychainAuthStore.swift in Sources */,
+				7D1ECEF30C1E638F35A16633 /* XiaomiAuthCoordinator.swift in Sources */,
+				6FD1F79AE520AF11986556B4 /* XiaomiCrypto.swift in Sources */,
+				AAB7B3DCFD8779AB6E687DBA /* XiaomiChannelV1.swift in Sources */,
+				93487A12EBC96F179D2E638E /* XiaomiProtobuf.swift in Sources */,
+				0E674AF415899241D6116DF9 /* CoreBluetoothTransport.swift in Sources */,
+				6496A63363E607EE6F342BA8 /* WatchFaceTransferEngine.swift in Sources */,
+				0451202ADBFD25668E59720E /* CoreDataStack.swift in Sources */,
+				FBE564E39113A21E3AA85A2A /* WatchFaceLibraryStore.swift in Sources */,
+				B7533D7B30FDED1433CA2D1D /* WatchDeviceManager.swift in Sources */,
+				95E01FFA1EEBBC33F7133CF8 /* DiagnosticsView.swift in Sources */,
+				A40E91B4E70E6D260ADBB98F /* HomeView.swift in Sources */,
+				DCC9F12ED59B1503D6183434 /* ImportView.swift in Sources */,
+				33C9EBA7D19A0DC08AF9EF1B /* InstallView.swift in Sources */,
+				C18F7B7FE05920D6A456B280 /* LibraryView.swift in Sources */,
+				9D080F5ECEEDBDB4564E2863 /* MainNavigationView.swift in Sources */,
+				ABDA28CEFB9F29292F766550 /* SettingsView.swift in Sources */,
+				DC99BE61DA13E411DCCF242C /* TVATheme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		77DABD77F452FBAB24A3E785 /* Sources */ = {
+		10D8FF865D22255B93B03E46 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2D64FCAA59B1FFA632287B98 /* MiBeaconParserTests.swift in Sources */,
-				130AC5E330B66ADE9A5C692A /* WatchFaceValidatorTests.swift in Sources */,
-				25BCBED6AE07E02921BEDC47 /* XiaomiChannelV1Tests.swift in Sources */,
-				002E2476FFBD77BDEBD57B7A /* XiaomiCryptoTests.swift in Sources */,
-				364C217612B134928352FED6 /* XiaomiProtobufTests.swift in Sources */,
+				128356F202EC3D15BF2BCFAA /* MiBeaconParserTests.swift in Sources */,
+				D0F8102E619664F768B88B47 /* WatchFaceParserTests.swift in Sources */,
+				4B6191638D38043E929D0192 /* WatchFaceTransferAndStorageTests.swift in Sources */,
+				1EAA07B5061AB273C1D02C64 /* XiaomiChannelV1Tests.swift in Sources */,
+				7818BC1651C805AD8C1D5500 /* XiaomiCryptoTests.swift in Sources */,
+				F09D0AFF390C7ADE1EF0CEBD /* XiaomiProtobufTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		ABA7DA690092A28D0C8358F4 /* PBXTargetDependency */ = {
+		2EB6412E2CA23068CD31AD5B /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 8870FD2F4BBC5AC4B14A9A87 /* FitFaceiOS */;
-			targetProxy = 8A0EC84552A8DAA4FE51874B /* PBXContainerItemProxy */;
+			target = 7B96906EF87F95CE28430098 /* FitFaceiOS */;
+			targetProxy = A053A90DBE46863899D81767 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		590EB3311DE174B0BF6B8D3F /* Debug */ = {
+		4B084631541D397460BEABA1 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -337,7 +433,7 @@
 			};
 			name = Debug;
 		};
-		DD9AAEFCBE9E37C4D7D75A46 /* Release */ = {
+		801EF737686571A3FBCE680F /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -358,18 +454,18 @@
 			};
 			name = Release;
 		};
-		E28FD1A535AD13E9A9D4C737 /* Debug */ = {
+		883AD22FF3732056E10B3B14 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = FitFaceiOS/Info.plist;
+				INFOPLIST_FILE = Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.fitface.ios.rw3a;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.fitface.ios.rw3a.standalone;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -378,18 +474,18 @@
 			};
 			name = Debug;
 		};
-		78507E5BA12A8CD7367F9287 /* Release */ = {
+		E4E33BAE3E387A6B50D2FA12 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = FitFaceiOS/Info.plist;
+				INFOPLIST_FILE = Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.fitface.ios.rw3a;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.fitface.ios.rw3a.standalone;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -397,33 +493,33 @@
 			};
 			name = Release;
 		};
-		A1F43E392D7F0C3AB3F9F839 /* Debug */ = {
+		687260790BFC388B25E9D4C7 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.fitface.ios.rw3a.tests;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.fitface.ios.rw3a.standalone.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FitFaceiOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FitFaceiOS";
 			};
 			name = Debug;
 		};
-		370352A9AFC4A022A631C65C /* Release */ = {
+		FE2B7FAD56F6A2D7988494B3 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.fitface.ios.rw3a.tests;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.fitface.ios.rw3a.standalone.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FitFaceiOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FitFaceiOS";
 			};
@@ -432,34 +528,34 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		DF6ED2499A61BE851EA93E59 /* Build configuration list for PBXProject "FitFaceiOS" */ = {
+		7F73F5C01B328A3247C70E67 /* Build configuration list for PBXProject "FitFaceiOS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				590EB3311DE174B0BF6B8D3F /* Debug */,
-				DD9AAEFCBE9E37C4D7D75A46 /* Release */,
+				4B084631541D397460BEABA1 /* Debug */,
+				801EF737686571A3FBCE680F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		C9A80B26DC02DD0126C269EA /* Build configuration list for PBXNativeTarget "FitFaceiOS" */ = {
+		97137A7CAB9CD06C092D2328 /* Build configuration list for PBXNativeTarget "FitFaceiOS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				E28FD1A535AD13E9A9D4C737 /* Debug */,
-				78507E5BA12A8CD7367F9287 /* Release */,
+				883AD22FF3732056E10B3B14 /* Debug */,
+				E4E33BAE3E387A6B50D2FA12 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		4D9E39259772B830D850587E /* Build configuration list for PBXNativeTarget "FitFaceiOSTests" */ = {
+		3F0D681698F59A74B3788890 /* Build configuration list for PBXNativeTarget "FitFaceiOSTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A1F43E392D7F0C3AB3F9F839 /* Debug */,
-				370352A9AFC4A022A631C65C /* Release */,
+				687260790BFC388B25E9D4C7 /* Debug */,
+				FE2B7FAD56F6A2D7988494B3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = B4660D5743B1DDBB61FBAF6D /* Project object */;
+	rootObject = 94B40CA83E6DAC88155254D2 /* Project object */;
 }

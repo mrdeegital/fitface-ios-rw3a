@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "8870FD2F4BBC5AC4B14A9A87"
+               BlueprintIdentifier = "7B96906EF87F95CE28430098"
                BuildableName = "FitFaceiOS.app"
                BlueprintName = "FitFaceiOS"
                ReferencedContainer = "container:FitFaceiOS.xcodeproj">
@@ -32,7 +32,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "8578EBAE76B717780644082C"
+               BlueprintIdentifier = "75A58E622D8F8D630EB72B6E"
                BuildableName = "FitFaceiOSTests.xctest"
                BlueprintName = "FitFaceiOSTests"
                ReferencedContainer = "container:FitFaceiOS.xcodeproj">
@@ -54,7 +54,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "8870FD2F4BBC5AC4B14A9A87"
+            BlueprintIdentifier = "7B96906EF87F95CE28430098"
             BuildableName = "FitFaceiOS.app"
             BlueprintName = "FitFaceiOS"
             ReferencedContainer = "container:FitFaceiOS.xcodeproj">
@@ -71,7 +71,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "8870FD2F4BBC5AC4B14A9A87"
+            BlueprintIdentifier = "7B96906EF87F95CE28430098"
             BuildableName = "FitFaceiOS.app"
             BlueprintName = "FitFaceiOS"
             ReferencedContainer = "container:FitFaceiOS.xcodeproj">
