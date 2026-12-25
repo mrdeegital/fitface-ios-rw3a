@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Local macOS build script for FitFace-iOS Standalone (SideStore-compatible unsigned ARM64 IPA)
+# Local macOS build script for FitFace-iOS Standalone v2.1 (SideStore-compatible unsigned ARM64 IPA)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_DIR"
@@ -23,9 +23,12 @@ xcodebuild build \
 APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/FitFaceiOS.app"
 test -d "$APP_PATH"
 
-echo "=== [2/3] Verifying ARM64 slice & bundled TVA_Loki_TemPad_RW3A.bin ==="
+echo "=== [2/3] Verifying ARM64 slice & bundled RW3A sample watch faces ==="
 lipo -info "$APP_PATH/FitFaceiOS"
-test -f "$APP_PATH/TVA_Loki_TemPad_RW3A.bin" || test -f "$APP_PATH/BundledWatchFaces/TVA_Loki_TemPad_RW3A.bin"
+for WF in TVA_Loki_TemPad_RW3A_v5.bin TVA_Loki_TemPad_RW3A_v4.bin HelloKitty_RW3A_v1.bin; do
+  test -f "$APP_PATH/$WF" || test -f "$APP_PATH/BundledWatchFaces/$WF"
+  echo "  OK: $WF"
+done
 
 echo "=== [3/3] Packaging FitFace-iOS.ipa ==="
 rm -rf build/ipa build/FitFace-iOS.ipa
