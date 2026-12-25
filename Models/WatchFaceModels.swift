@@ -58,12 +58,14 @@ public enum WatchFaceFormat: String, Codable, CaseIterable, Sendable {
 
 public enum WatchFaceOrigin: String, Codable, Sendable {
     case bundledTVA = "bundled_tva"
+    case bundledSample = "bundled_sample"
     case importedFiles = "imported_files"
     case importedShareSheet = "imported_share_sheet"
 
     public var label: String {
         switch self {
         case .bundledTVA: return "Bawaan TVA Loki"
+        case .bundledSample: return "Bawaan Sample"
         case .importedFiles: return "Files iPhone"
         case .importedShareSheet: return "Share Sheet"
         }

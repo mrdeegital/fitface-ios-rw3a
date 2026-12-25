@@ -61,14 +61,14 @@ flowchart TD
   - `00000055-0000-1000-8000-00805F9B34FB` — **Watch Face Mass Data Upload** (`incrementNonce = false`, selalu menggunakan counter `0`).
 
 ### Reverse-Engineered Format Binary V3 & Decoder Preview Native
-Hasil inspeksi langsung terhadap [TVA_Loki_TemPad_RW3A.bin](../watchfaces/tva-loki/TVA_Loki_TemPad_RW3A.bin) (`407,088` byte) dan audit `XiaomiFWHelper.java`:
+Hasil inspeksi langsung terhadap binary Xiaomi V3 Redmi Watch 3 Active ([`TVA_Loki_TemPad_RW3A_v5.bin`](sample-watchfaces/tva-loki-tempad-v5/TVA_Loki_TemPad_RW3A_v5.bin) `202,468` B, [`HelloKitty_RW3A_v1.bin`](sample-watchfaces/hello-kitty-tea-party-v1/HelloKitty_RW3A_v1.bin) `199,900` B, dan [`TVA_Loki_TemPad_RW3A_v4.bin`](sample-watchfaces/tva-loki-tempad-v4/TVA_Loki_TemPad_RW3A_v4.bin) `201,564` B) serta audit `XiaomiFWHelper.java`:
 - **Offset `0x00..0x07`:** Magic `00 00 06 07 00 02 00 01` (Xiaomi V3).
-- **Offset `0x14` (20):** Panjang nama UTF-8 (`0x0F` = 15), diikuti nama di `0x15` (`"TVA_Loki_TemPad"`).
-- **Offset `0x59` (89, UInt32 LE):** `sec2Offset` (`0x4C99C`), **Offset `0x5D` (93, UInt32 LE):** `sec2Size` (`0x16C90`).
-- **Entry 0 di `sec2Offset`:** `type=0x01` (preview), `x=42`, `y=38`, **`width=156`**, **`height=182`**, `frames=1`, `relOffset=0xE0`, `blobSize=38,131`.
+- **Offset `0x14` (20):** Panjang nama UTF-8, diikuti nama di `0x15` (mis. `"TVA_Loki_TemPad"` atau `"HelloKitty_Tea"`).
+- **Offset `0x59` (89, UInt32 LE):** `sec2Offset`, **Offset `0x5D` (93, UInt32 LE):** `sec2Size`.
+- **Entry 0 di `sec2Offset`:** `type=0x01` (preview), **`width=156`**, **`height=182`**, `frames=1`, `relOffset`, `blobSize`.
 - **Kompresi Bitmap (`V3BitmapDecoder.swift`):**
-  - `2 × height` byte pertama (`364` byte): tabel kumulatif jumlah triplet per scanline (`UInt16 Big-Endian`, nilai akhir `12,589`).
-  - Diikuti `12,589` triplet 3-byte `[rgb565_lo, rgb565_hi, runLength_u8]` (`364 + 12,589 × 3 = 38,131` byte — tepat hingga 1 byte!).
+  - `2 × height` byte pertama (`364` byte): tabel kumulatif jumlah triplet per scanline (`UInt16 Big-Endian`).
+  - Diikuti `totalTriplets` triplet 3-byte `[rgb565_lo, rgb565_hi, runLength_u8]` (`364 + totalTriplets × 3 == blobSize` — tepat hingga 1 byte pada ketiga sample bawaan!).
   - Memungkinkan **FitFace-iOS** merender preview visual asli langsung dari file `.bin` mana pun yang diimpor pengguna tanpa butuh PNG tambahan.
 
 ---

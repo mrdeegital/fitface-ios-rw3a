@@ -314,7 +314,7 @@ public enum XiaomiProtobuf {
         case systemBattery(level: Int, state: Int)
         case systemDeviceInfo(serial: String, firmware: String, model: String)
         case watchFaceList([InstalledWatchFaceSummary])
-        case watchFaceInstallAck(status: Int?, topStatus: UInt32?, rawHex: String)
+        case watchFaceInstallAck(status: Int)
         case watchFaceSetAck(ack: Int)
         case watchFaceDeleteAck(ack: Int)
         case dataUploadAck(errno: Int, resumePosition: Int, chunkSize: Int)
@@ -391,19 +391,7 @@ public enum XiaomiProtobuf {
                 }
                 return .watchFaceList(faces)
             case cmdWatchfaceInstall:
-                // FW 2.7.92 (RW3A) replies with watchface field 9:
-                // { 1: id, 2: status (0 = accepted), 4: chunkSize }.
-                // Older schema used flat field 5 installStatus; support both.
-                var installStatus = wf[5]?.first?.uint64Value.map { Int($0) }
-                if installStatus == nil, let ackBytes = wf[9]?.first?.dataValue {
-                    let ack = try decodeMessage(ackBytes)
-                    installStatus = ack[2]?.first?.uint64Value.map { Int($0) }
-                }
-                return .watchFaceInstallAck(
-                    status: installStatus,
-                    topStatus: status,
-                    rawHex: raw.map { String(format: "%02x", $0) }.joined()
-                )
+                return .watchFaceInstallAck(status: Int(wf[5]?.first?.uint64Value ?? 255))
             case cmdWatchfaceSet:
                 return .watchFaceSetAck(ack: Int(wf[4]?.first?.uint64Value ?? 0))
             case cmdWatchfaceDelete:

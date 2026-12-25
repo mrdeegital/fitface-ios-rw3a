@@ -32,7 +32,9 @@
 		ABDA28CEFB9F29292F766550 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CFD116E067D40CAC106A03C /* SettingsView.swift */; };
 		DC99BE61DA13E411DCCF242C /* TVATheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C409334B818615B940C6308 /* TVATheme.swift */; };
 		83C7FC315DA7B1873CEC9017 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 758ABF53BE0A872888858984 /* Assets.xcassets */; };
-		9BA8E98F4229305C8C7DFDF1 /* TVA_Loki_TemPad_RW3A.bin in Resources */ = {isa = PBXBuildFile; fileRef = A7BE02BF3558928AB37FB15C /* TVA_Loki_TemPad_RW3A.bin */; };
+		9BA8E98F4229305C8C7DF505 /* TVA_Loki_TemPad_RW3A_v5.bin in Resources */ = {isa = PBXBuildFile; fileRef = A7BE02BF3558928AB37FB505 /* TVA_Loki_TemPad_RW3A_v5.bin */; };
+		9BA8E98F4229305C8C7DF404 /* TVA_Loki_TemPad_RW3A_v4.bin in Resources */ = {isa = PBXBuildFile; fileRef = A7BE02BF3558928AB37FB404 /* TVA_Loki_TemPad_RW3A_v4.bin */; };
+		9BA8E98F4229305C8C7DF101 /* HelloKitty_RW3A_v1.bin in Resources */ = {isa = PBXBuildFile; fileRef = A7BE02BF3558928AB37FB101 /* HelloKitty_RW3A_v1.bin */; };
 		128356F202EC3D15BF2BCFAA /* MiBeaconParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 197D5A320EBC982E9AA70CE7 /* MiBeaconParserTests.swift */; };
 		D0F8102E619664F768B88B47 /* WatchFaceParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF6F5F577020D53B927803EE /* WatchFaceParserTests.swift */; };
 		4B6191638D38043E929D0192 /* WatchFaceTransferAndStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A53301280C69511F010EB40D /* WatchFaceTransferAndStorageTests.swift */; };
@@ -80,7 +82,9 @@
 		0C409334B818615B940C6308 /* TVATheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TVATheme.swift"; path = "Views/Theme/TVATheme.swift"; sourceTree = SOURCE_ROOT; };
 		8A74DB2F7EC9109011C205C5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "Resources/Info.plist"; sourceTree = SOURCE_ROOT; };
 		758ABF53BE0A872888858984 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "Resources/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
-		A7BE02BF3558928AB37FB15C /* TVA_Loki_TemPad_RW3A.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; name = "TVA_Loki_TemPad_RW3A.bin"; path = "Resources/BundledWatchFaces/TVA_Loki_TemPad_RW3A.bin"; sourceTree = SOURCE_ROOT; };
+		A7BE02BF3558928AB37FB505 /* TVA_Loki_TemPad_RW3A_v5.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; name = "TVA_Loki_TemPad_RW3A_v5.bin"; path = "Resources/BundledWatchFaces/TVA_Loki_TemPad_RW3A_v5.bin"; sourceTree = SOURCE_ROOT; };
+		A7BE02BF3558928AB37FB404 /* TVA_Loki_TemPad_RW3A_v4.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; name = "TVA_Loki_TemPad_RW3A_v4.bin"; path = "Resources/BundledWatchFaces/TVA_Loki_TemPad_RW3A_v4.bin"; sourceTree = SOURCE_ROOT; };
+		A7BE02BF3558928AB37FB101 /* HelloKitty_RW3A_v1.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; name = "HelloKitty_RW3A_v1.bin"; path = "Resources/BundledWatchFaces/HelloKitty_RW3A_v1.bin"; sourceTree = SOURCE_ROOT; };
 		197D5A320EBC982E9AA70CE7 /* MiBeaconParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MiBeaconParserTests.swift"; path = "Tests/MiBeaconParserTests.swift"; sourceTree = SOURCE_ROOT; };
 		DF6F5F577020D53B927803EE /* WatchFaceParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WatchFaceParserTests.swift"; path = "Tests/WatchFaceParserTests.swift"; sourceTree = SOURCE_ROOT; };
 		A53301280C69511F010EB40D /* WatchFaceTransferAndStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WatchFaceTransferAndStorageTests.swift"; path = "Tests/WatchFaceTransferAndStorageTests.swift"; sourceTree = SOURCE_ROOT; };
@@ -233,7 +237,9 @@
 			children = (
 				8A74DB2F7EC9109011C205C5 /* Info.plist */,
 				758ABF53BE0A872888858984 /* Assets.xcassets */,
-				A7BE02BF3558928AB37FB15C /* TVA_Loki_TemPad_RW3A.bin */,
+				A7BE02BF3558928AB37FB505 /* TVA_Loki_TemPad_RW3A_v5.bin */,
+				A7BE02BF3558928AB37FB404 /* TVA_Loki_TemPad_RW3A_v4.bin */,
+				A7BE02BF3558928AB37FB101 /* HelloKitty_RW3A_v1.bin */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -343,7 +349,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				83C7FC315DA7B1873CEC9017 /* Assets.xcassets in Resources */,
-				9BA8E98F4229305C8C7DFDF1 /* TVA_Loki_TemPad_RW3A.bin in Resources */,
+				9BA8E98F4229305C8C7DF505 /* TVA_Loki_TemPad_RW3A_v5.bin in Resources */,
+				9BA8E98F4229305C8C7DF404 /* TVA_Loki_TemPad_RW3A_v4.bin in Resources */,
+				9BA8E98F4229305C8C7DF101 /* HelloKitty_RW3A_v1.bin in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -460,11 +468,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 2.0.2;
+				MARKETING_VERSION = 2.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.fitface.ios.rw3a.standalone;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
@@ -480,11 +488,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 2.0.2;
+				MARKETING_VERSION = 2.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.fitface.ios.rw3a.standalone;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
@@ -498,11 +506,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-				MARKETING_VERSION = 2.0.2;
+				MARKETING_VERSION = 2.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.fitface.ios.rw3a.standalone.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FitFaceiOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FitFaceiOS";
@@ -514,11 +522,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-				MARKETING_VERSION = 2.0.2;
+				MARKETING_VERSION = 2.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.fitface.ios.rw3a.standalone.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FitFaceiOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FitFaceiOS";
