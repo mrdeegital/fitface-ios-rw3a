@@ -198,7 +198,7 @@ struct ImportView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(TVATheme.amber)
 
-                bullet("Didukung: Xiaomi Watchface V3 (`.bin` / `.face`, header `00 00 06 07 00 02 00 01`) dengan thumbnail tertanam `156×182` untuk layar `240×280` Redmi Watch 3 Active (termasuk output TVA Loki Project 1).")
+                bullet("Didukung: Xiaomi Watchface V3 (`.bin` / `.face`, header `00 00 06 07 00 02 00 01`) dengan thumbnail tertanam `156×182` untuk layar `240×280` Redmi Watch 3 Active (termasuk sample bawaan TVA Loki v5/v4 dan Hello Kitty Tea Party v1).")
                 bullet("Share Sheet iOS: Anda juga bisa mengetuk file `.bin` di aplikasi Files → Bagikan → Buka di FitFace iOS.")
                 bullet("Diblokir Permanen: Firmware OTA Xiaomi, arsip ZIP/RPK/APK, container Samsung Galaxy Fit3 (FitFace Studio `SM-R390`), Xiaomi V2 (`5A A5`), dan watch face Redmi Watch 3 non-Active (`234×270`).")
             }

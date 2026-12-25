@@ -26,7 +26,7 @@ public final class WatchFaceLibraryStore: ObservableObject {
         }
         try? fileManager.createDirectory(at: baseDirectory, withIntermediateDirectories: true)
         reloadAll()
-        seedBundledTVALokiWatchFaceIfNeeded()
+        seedBundledWatchFacesIfNeeded()
     }
 
     public func fileURL(for record: WatchFaceRecord) -> URL {
@@ -57,7 +57,8 @@ public final class WatchFaceLibraryStore: ObservableObject {
         data: Data,
         originalFileName: String,
         origin: WatchFaceOrigin,
-        customTitle: String? = nil
+        customTitle: String? = nil,
+        isFavorite: Bool? = nil
     ) throws -> WatchFaceRecord {
         let parsed = WatchFaceParser.parse(data: data, fileName: originalFileName)
         guard parsed.report.isValid, parsed.report.isSafeToInstallViaBLE else {
@@ -101,7 +102,7 @@ public final class WatchFaceLibraryStore: ObservableObject {
             fileSizeBytes: data.count,
             sha256Hex: parsed.report.sha256Hex,
             md5Hex: parsed.report.md5Hex,
-            isFavorite: origin == .bundledTVA,
+            isFavorite: isFavorite ?? (origin == .bundledTVA),
             dateAdded: Date(),
             lastInstalledAt: nil,
             validationSummary: parsed.report.summary
@@ -175,32 +176,75 @@ public final class WatchFaceLibraryStore: ObservableObject {
     }
 
     public func restoreBundledTVAWatchFace() {
-        seedBundledTVALokiWatchFaceIfNeeded(force: true)
+        restoreBundledWatchFaces()
     }
 
-    // MARK: - Bundled Project 1 TVA Loki Seeding
+    public func restoreBundledWatchFaces() {
+        seedBundledWatchFacesIfNeeded(force: true)
+    }
 
-    private func seedBundledTVALokiWatchFaceIfNeeded(force: Bool = false) {
-        let url = Bundle.main.url(
-            forResource: "TVA_Loki_TemPad_RW3A",
-            withExtension: "bin",
-            subdirectory: "BundledWatchFaces"
-        ) ?? Bundle.main.url(forResource: "TVA_Loki_TemPad_RW3A", withExtension: "bin")
+    // MARK: - Bundled Hardware-Verified RW3A Sample Watch Faces
 
-        guard let url, let data = try? Data(contentsOf: url) else { return }
-        let parsed = WatchFaceParser.parse(data: data, fileName: "TVA_Loki_TemPad_RW3A.bin")
-        guard parsed.report.isValid else { return }
+    private struct BundledSampleSpec {
+        let resourceName: String
+        let fileName: String
+        let title: String
+        let origin: WatchFaceOrigin
+        let isFavorite: Bool
+    }
 
-        if !force && watchFaces.contains(where: { $0.sha256Hex == parsed.report.sha256Hex }) {
-            return
-        }
-
-        _ = try? importWatchFace(
-            data: data,
-            originalFileName: "TVA_Loki_TemPad_RW3A.bin",
+    private static let bundledSamples: [BundledSampleSpec] = [
+        BundledSampleSpec(
+            resourceName: "TVA_Loki_TemPad_RW3A_v4",
+            fileName: "TVA_Loki_TemPad_RW3A_v4.bin",
+            title: "TVA Loki TemPad v4 (Numeric Sec)",
             origin: .bundledTVA,
-            customTitle: "TVA Loki TemPad (RW3A)"
+            isFavorite: false
+        ),
+        BundledSampleSpec(
+            resourceName: "HelloKitty_RW3A_v1",
+            fileName: "HelloKitty_RW3A_v1.bin",
+            title: "Hello Kitty Tea Party v1",
+            origin: .bundledSample,
+            isFavorite: true
+        ),
+        BundledSampleSpec(
+            resourceName: "TVA_Loki_TemPad_RW3A_v5",
+            fileName: "TVA_Loki_TemPad_RW3A_v5.bin",
+            title: "TVA Loki TemPad v5 (Animated)",
+            origin: .bundledTVA,
+            isFavorite: true
         )
+    ]
+
+    private func seedBundledWatchFacesIfNeeded(force: Bool = false) {
+        let bundle = Bundle(for: WatchFaceLibraryStore.self)
+        for sample in Self.bundledSamples {
+            let url = Bundle.main.url(
+                forResource: sample.resourceName,
+                withExtension: "bin",
+                subdirectory: "BundledWatchFaces"
+            )
+                ?? Bundle.main.url(forResource: sample.resourceName, withExtension: "bin")
+                ?? bundle.url(forResource: sample.resourceName, withExtension: "bin", subdirectory: "BundledWatchFaces")
+                ?? bundle.url(forResource: sample.resourceName, withExtension: "bin")
+
+            guard let url, let data = try? Data(contentsOf: url) else { continue }
+            let parsed = WatchFaceParser.parse(data: data, fileName: sample.fileName)
+            guard parsed.report.isValid else { continue }
+
+            if !force && watchFaces.contains(where: { $0.sha256Hex == parsed.report.sha256Hex }) {
+                continue
+            }
+
+            _ = try? importWatchFace(
+                data: data,
+                originalFileName: sample.fileName,
+                origin: sample.origin,
+                customTitle: sample.title,
+                isFavorite: sample.isFavorite
+            )
+        }
     }
 
     // MARK: - Core Data Fetch Helpers

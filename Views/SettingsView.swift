@@ -130,10 +130,10 @@ struct SettingsView: View {
 
                 Section {
                     Button {
-                        library.restoreBundledTVAWatchFace()
-                        showFeedback("Watch face bawaan Project 1 (TVA Loki TemPad RW3A .bin) dipulihkan.", isError: false)
+                        library.restoreBundledWatchFaces()
+                        showFeedback("Semua sample watch face bawaan (TVA Loki v5, Hello Kitty v1, TVA Loki v4) dipulihkan.", isError: false)
                     } label: {
-                        Label("Pulihkan TVA Loki TemPad (.bin)", systemImage: "sparkles")
+                        Label("Pulihkan Sample Watch Face Bawaan (3)", systemImage: "sparkles")
                     }
 
                     Button {
