@@ -1,4 +1,4 @@
-name: Build FitFace iOS IPA (SideStore ARM64)
+name: Build FitFace-iOS Standalone IPA (SideStore ARM64)
 
 on:
   push:
@@ -13,15 +13,15 @@ permissions:
 
 jobs:
   test-and-build-ipa:
-    name: XCTest + Build Unsigned ARM64 IPA
+    name: XCTest + Build Unsigned ARM64 FitFace-iOS.ipa
     runs-on: macos-15
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Restore bundled binary assets (base64)
-        run: python3 scripts/restore_bundled_assets.py
+      - name: Restore bundled binary assets (.b64)
+        run: python3 scripts/restore_bundled_assets.py || python3 FitFace-iOS/scripts/restore_bundled_assets.py
 
       - name: Select latest Xcode 16 toolchain
         run: |
@@ -31,20 +31,20 @@ jobs:
           sudo xcode-select -s "$XCODE_APP/Contents/Developer"
           xcodebuild -version
 
-      - name: Locate FitFaceiOS Xcode project
+      - name: Locate FitFace-iOS Xcode project
         id: locate
         run: |
           set -euo pipefail
-          if [ -d "fitface-ios/FitFaceiOS.xcodeproj" ]; then
-            echo "project_dir=fitface-ios" >> "$GITHUB_OUTPUT"
+          if [ -d "FitFace-iOS/FitFaceiOS.xcodeproj" ]; then
+            echo "project_dir=FitFace-iOS" >> "$GITHUB_OUTPUT"
           elif [ -d "FitFaceiOS.xcodeproj" ]; then
             echo "project_dir=." >> "$GITHUB_OUTPUT"
           else
-            echo "::error::FitFaceiOS.xcodeproj not found in ./ or ./fitface-ios/"
+            echo "::error::FitFaceiOS.xcodeproj not found in ./ or ./FitFace-iOS/"
             exit 1
           fi
 
-      - name: Run XCTest suite on iOS Simulator
+      - name: Run 6 XCTest Suites on iOS Simulator
         working-directory: ${{ steps.locate.outputs.project_dir }}
         run: |
           set -euo pipefail
@@ -66,11 +66,12 @@ jobs:
             -scheme FitFaceiOS \
             -destination "id=$SIM_UDID" \
             -derivedDataPath build/TestDerivedData \
+            -enableCodeCoverage NO \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
 
-      - name: Build Unsigned Release ARM64 .app for iPhone (iphoneos)
+      - name: Build Unsigned Release ARM64 .app for Physical iPhone (iphoneos)
         working-directory: ${{ steps.locate.outputs.project_dir }}
         run: |
           set -euo pipefail
@@ -94,19 +95,23 @@ jobs:
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/FitFaceiOS.app"
           test -d "$APP_PATH"
 
-          # Verify arm64 Mach-O slice
+          # Verify arm64 Mach-O architecture
           LIPO_OUT=$(lipo -info "$APP_PATH/FitFaceiOS")
           echo "Binary architecture: $LIPO_OUT"
           echo "$LIPO_OUT" | grep -q "arm64"
 
-          # Verify required Info.plist keys and bundled Project 1 TVA watch face
+          # Verify Info.plist & all 3 bundled hardware-verified RW3A watch face binaries
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :NSBluetoothAlwaysUsageDescription" "$APP_PATH/Info.plist"
-          test -f "$APP_PATH/TVA_Loki_TemPad_RW3A.bin" || test -f "$APP_PATH/BundledWatchFaces/TVA_Loki_TemPad_RW3A.bin"
+          for WF in TVA_Loki_TemPad_RW3A_v5.bin TVA_Loki_TemPad_RW3A_v4.bin HelloKitty_RW3A_v1.bin; do
+            test -f "$APP_PATH/$WF" || test -f "$APP_PATH/BundledWatchFaces/$WF"
+            echo "Verified bundled watch face: $WF"
+          done
 
           # Package Payload/FitFaceiOS.app -> FitFace-iOS.ipa (unsigned for SideStore re-signing)
-          rm -rf build/ipa build/FitFace-iOS.ipa
-          mkdir -p build/ipa/Payload
+          rm -rf build/ipa build/FitFace-iOS.ipa build/release-assets
+          mkdir -p build/ipa/Payload build/release-assets
           cp -R "$APP_PATH" build/ipa/Payload/FitFaceiOS.app
           rm -rf build/ipa/Payload/FitFaceiOS.app/_CodeSignature
 
@@ -114,6 +119,14 @@ jobs:
           unzip -t build/FitFace-iOS.ipa > /dev/null
           shasum -a 256 build/FitFace-iOS.ipa | tee build/FitFace-iOS.ipa.sha256
           ls -lh build/FitFace-iOS.ipa
+
+          # Stage release assets (IPA + standalone sample watch faces if present)
+          cp build/FitFace-iOS.ipa build/FitFace-iOS.ipa.sha256 build/release-assets/
+          if [ -d "sample-watchfaces" ]; then
+            (cd sample-watchfaces && zip -qry ../build/release-assets/RW3A-Sample-WatchFaces-Pack.zip .)
+            find sample-watchfaces -maxdepth 2 -type f \( -name "*.bin" -o -name "*.face" -o -name "CHECKSUMS.sha256" \) -exec cp {} build/release-assets/ \;
+          fi
+          ls -lh build/release-assets/
 
       - name: Upload FitFace-iOS.ipa Artifact
         uses: actions/upload-artifact@v4
@@ -129,6 +142,6 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          generate_release_notes: true
           files: |
-            ${{ steps.locate.outputs.project_dir }}/build/FitFace-iOS.ipa
-            ${{ steps.locate.outputs.project_dir }}/build/FitFace-iOS.ipa.sha256
+            ${{ steps.locate.outputs.project_dir }}/build/release-assets/*
