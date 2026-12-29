@@ -32,7 +32,6 @@ targets:
       - path: Diagnostics
       - path: LiveNavigation
       - path: Resources/Assets.xcassets
-    resources:
       - path: Resources/BundledWatchFaces
         type: folder
     info:
