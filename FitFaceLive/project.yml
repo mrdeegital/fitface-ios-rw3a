@@ -34,6 +34,7 @@ targets:
       - path: Resources/Assets.xcassets
     resources:
       - path: Resources/BundledWatchFaces
+        type: folder
         buildPhase: resources
     info:
       path: Resources/Info.plist
