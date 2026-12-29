@@ -1,0 +1,43 @@
+import XCTest
+@testable import FitFaceiOS
+
+final class XiaomiProtobufTests: XCTestCase {
+    func testAuthAndWatchFaceCommandsEncodeAndDecode() throws {
+        let nonce = Data((0..<16).map { UInt8($0) })
+        let step1 = try XiaomiProtobuf.buildAuthNonceCommand(phoneNonce: nonce, deviceID: "dev123")
+        let decoded = try XiaomiProtobuf.decodeMessage(step1)
+        XCTAssertEqual(decoded[1]?.first?.uint64Value, 1)
+        XCTAssertEqual(decoded[2]?.first?.uint64Value, 26)
+
+        let delCmd = try XiaomiProtobuf.buildDeleteWatchFaceCommand(watchfaceID: "812345678")
+        let dDec = try XiaomiProtobuf.decodeMessage(delCmd)
+        XCTAssertEqual(dDec[1]?.first?.uint64Value, 4)
+        XCTAssertEqual(dDec[2]?.first?.uint64Value, 2)
+    }
+
+    func testMassDataUploadPartsEnvelopeAndCRC32() {
+        let sample = Data((0..<9000).map { UInt8($0 & 0xFF) })
+        let parts = XiaomiProtobuf.buildMassDataUploadParts(watchfaceBytes: sample, chunkSize: 4096, resumePosition: 0)
+        XCTAssertEqual(parts.count, 3)
+
+        var body = Data()
+        for (idx, part) in parts.enumerated() {
+            let b = [UInt8](part)
+            XCTAssertEqual(UInt16(b[0]) | (UInt16(b[1]) << 8), 3)
+            XCTAssertEqual(UInt16(b[2]) | (UInt16(b[3]) << 8), UInt16(idx + 1))
+            body.append(part.dropFirst(4))
+        }
+        XCTAssertEqual(body[0], 0x00)
+        XCTAssertEqual(body[1], 16) // TYPE_WATCHFACE
+        let withoutCRC = body.dropLast(4)
+        let tail = [UInt8](body.suffix(4))
+        let storedCRC = UInt32(tail[0]) | (UInt32(tail[1]) << 8) | (UInt32(tail[2]) << 16) | (UInt32(tail[3]) << 24)
+        XCTAssertEqual(storedCRC, XiaomiCrypto.crc32(withoutCRC))
+    }
+
+    func testSafetyGateBlocksOTAAndResetCommands() {
+        XCTAssertThrowsError(try XiaomiProtobuf.buildCommand(type: 17, subtype: 0)) // OTA
+        XCTAssertThrowsError(try XiaomiProtobuf.buildCommand(type: 2, subtype: 10)) // Reset
+        XCTAssertThrowsError(try XiaomiProtobuf.buildCommand(type: 20, subtype: 0)) // RPK
+    }
+}
