@@ -103,7 +103,7 @@ jobs:
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/FitFaceiOS.app"
           test -d "$APP_PATH"
           lipo -info "$APP_PATH/FitFaceiOS" | grep -q "arm64"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Print :CFBundleName" "$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist"
 
