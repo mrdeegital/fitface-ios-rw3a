@@ -1,0 +1,137 @@
+name: Build FitFace Live IPA (SideStore ARM64)
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-build-ipa:
+    name: XCTest (7 Suites) + Build Unsigned ARM64 FitFace-Live.ipa
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate FitFaceLive directory
+        id: locate
+        run: |
+          set -euo pipefail
+          if [ -f "FitFaceLive/project.yml" ]; then
+            echo "project_dir=FitFaceLive" >> "$GITHUB_OUTPUT"
+          elif [ -f "project.yml" ]; then
+            echo "project_dir=." >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::project.yml not found in ./ or ./FitFaceLive/"
+            exit 1
+          fi
+
+      - name: Restore bundled watchface assets (.b64) & verify SHA-256
+        working-directory: ${{ steps.locate.outputs.project_dir }}
+        run: python3 scripts/restore_bundled_assets.py
+
+      - name: Select latest Xcode 16 toolchain
+        run: |
+          set -euo pipefail
+          XCODE_APP=$(ls -d /Applications/Xcode_16*.app /Applications/Xcode.app 2>/dev/null | sort -V | tail -n 1)
+          echo "Selected Xcode: $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+
+      - name: Generate FitFaceiOS.xcodeproj via XcodeGen
+        working-directory: ${{ steps.locate.outputs.project_dir }}
+        run: |
+          set -euo pipefail
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+          test -d FitFaceiOS.xcodeproj
+
+      - name: Run All 7 XCTest Suites (FitFace + Live Navigation)
+        working-directory: ${{ steps.locate.outputs.project_dir }}
+        run: |
+          set -euo pipefail
+          SIM_UDID=$(xcrun simctl list devices available iPhone --json | python3 -c "
+          import json, sys
+          data = json.load(sys.stdin)['devices']
+          for runtime in sorted(data.keys(), reverse=True):
+              if 'iOS' not in runtime:
+                  continue
+              for dev in data[runtime]:
+                  if dev.get('isAvailable') and 'iPhone' in dev.get('name', ''):
+                      print(dev['udid'])
+                      sys.exit(0)
+          sys.exit(1)
+          ")
+          xcodebuild test \
+            -project FitFaceiOS.xcodeproj \
+            -scheme FitFaceiOS \
+            -destination "id=$SIM_UDID" \
+            -derivedDataPath build/TestDerivedData \
+            -enableCodeCoverage NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Build Unsigned Release ARM64 .app for Physical iPhone
+        working-directory: ${{ steps.locate.outputs.project_dir }}
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -project FitFaceiOS.xcodeproj \
+            -scheme FitFaceiOS \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package and Verify SideStore-Compatible FitFace-Live.ipa
+        working-directory: ${{ steps.locate.outputs.project_dir }}
+        run: |
+          set -euo pipefail
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/FitFaceiOS.app"
+          test -d "$APP_PATH"
+          lipo -info "$APP_PATH/FitFaceiOS" | grep -q "arm64"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist"
+
+          rm -rf build/ipa build/FitFace-Live.ipa
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/FitFaceiOS.app
+          rm -rf build/ipa/Payload/FitFaceiOS.app/_CodeSignature
+
+          (cd build/ipa && zip -qry ../FitFace-Live.ipa Payload)
+          unzip -t build/FitFace-Live.ipa > /dev/null
+          shasum -a 256 build/FitFace-Live.ipa | tee build/FitFace-Live.ipa.sha256
+          ls -lh build/FitFace-Live.ipa
+
+      - name: Upload FitFace-Live.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FitFace-Live-IPA
+          path: |
+            ${{ steps.locate.outputs.project_dir }}/build/FitFace-Live.ipa
+            ${{ steps.locate.outputs.project_dir }}/build/FitFace-Live.ipa.sha256
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Publish GitHub Release on version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            ${{ steps.locate.outputs.project_dir }}/build/FitFace-Live.ipa
+            ${{ steps.locate.outputs.project_dir }}/build/FitFace-Live.ipa.sha256
