@@ -49,8 +49,8 @@ class WatchFaceSlotAndTransferTest {
         val (binData, record) = loadBundledSample()
         val factory1 = InstalledWatchFaceSummary("1001", "Factory Digital", isActive = false, canDelete = false)
         val factory2 = InstalledWatchFaceSummary("1002", "Factory Analog", isActive = false, canDelete = false)
-        val custom1 = InstalledWatchFaceSummary("895141174", "TVA_Loki_v4", isActive = true, canDelete = true)
-        val custom2 = InstalledWatchFaceSummary("849078251", "HelloKitty", isActive = false, canDelete = true)
+        val custom1 = InstalledWatchFaceSummary("800000001", "TVA_Loki_v4", isActive = true, canDelete = true)
+        val custom2 = InstalledWatchFaceSummary("800000002", "HelloKitty", isActive = false, canDelete = true)
 
         // 1. Factory-only watch must never suggest deleting factory faces
         val factoryEval = WatchFaceSlotAnalyzer.evaluate(listOf(factory1, factory2), record.watchfaceId, maxCustomSlots = 2)
