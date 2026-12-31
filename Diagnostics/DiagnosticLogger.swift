@@ -80,9 +80,18 @@ public final class DiagnosticLogger: ObservableObject {
             "Chars 0x0051/0x0052/0x0055: \(telemetry.hasCommandReadChar)/\(telemetry.hasCommandWriteChar)/\(telemetry.hasDataUploadChar)",
             "Negotiated Write MTU: \(telemetry.negotiatedWriteMTU) bytes",
             "Keychain Auth Key Present: \(hasAuthKeyInKeychain)",
-            "Installed Watch Faces Cached: \(telemetry.installedWatchFaces.count)",
-            "--- Event Log (\(entries.count) entries) ---"
+            "Installed Watch Faces Cached: \(telemetry.installedWatchFaces.count) (custom=\(telemetry.customWatchFaces.count), factory=\(telemetry.factoryWatchFaces.count))"
         ]
+        if !telemetry.installedWatchFaces.isEmpty {
+            lines.append("--- Watch Faces on Device (CMD 4:0) ---")
+            for face in telemetry.installedWatchFaces {
+                lines.append("  - id=\(face.id) | name=\(face.name) | active=\(face.isActive) | canDelete=\(face.canDelete)")
+            }
+        }
+        if let rawAck = telemetry.lastRawInstallAckDiagnostic {
+            lines.append("Last Raw CMD 4:4 Diagnostic: \(rawAck)")
+        }
+        lines.append("--- Event Log (\(entries.count) entries) ---")
         lines.append(contentsOf: entries.map(\.formattedLine))
         return lines.joined(separator: "\n")
     }

@@ -50,4 +50,30 @@ final class LiveNavigationTests: XCTestCase {
         XCTAssertFalse(NavigationTestPreset.turnRight.title.contains(">>>"))
         XCTAssertFalse(NavigationTestPreset.turnRight.body.contains("[FLAG]"))
     }
+
+    func testBLEWhitelistAllowsLiveNavAndBlocksDangerousCommands() {
+        // Allowed: Auth 1:26/1:27, System 2:1/2:2/2:15, Watchface 4:0/4:1/4:2/4:4/22:0, Notif/Wake 7:0/7:1/7:6/7:7
+        XCTAssertNoThrow(try XiaomiProtobuf.buildCommand(type: 1, subtype: 26))
+        XCTAssertNoThrow(try XiaomiProtobuf.buildCommand(type: 1, subtype: 27))
+        XCTAssertNoThrow(try XiaomiProtobuf.buildCommand(type: 2, subtype: 1))
+        XCTAssertNoThrow(try XiaomiProtobuf.buildCommand(type: 2, subtype: 2))
+        XCTAssertNoThrow(try XiaomiProtobuf.buildCommand(type: 2, subtype: 15))
+        XCTAssertNoThrow(try XiaomiProtobuf.buildCommand(type: 4, subtype: 0))
+        XCTAssertNoThrow(try XiaomiProtobuf.buildCommand(type: 4, subtype: 1))
+        XCTAssertNoThrow(try XiaomiProtobuf.buildCommand(type: 4, subtype: 2))
+        XCTAssertNoThrow(try XiaomiProtobuf.buildCommand(type: 4, subtype: 4))
+        XCTAssertNoThrow(try XiaomiProtobuf.buildCommand(type: 7, subtype: 0))
+        XCTAssertNoThrow(try XiaomiProtobuf.buildCommand(type: 7, subtype: 1))
+        XCTAssertNoThrow(try XiaomiProtobuf.buildCommand(type: 7, subtype: 6))
+        XCTAssertNoThrow(try XiaomiProtobuf.buildCommand(type: 7, subtype: 7))
+        XCTAssertNoThrow(try XiaomiProtobuf.buildCommand(type: 22, subtype: 0))
+
+        // Permanently blocked: OTA 17:*/2:5, Factory Reset 2:10, RPK 20:*
+        XCTAssertThrowsError(try XiaomiProtobuf.buildCommand(type: 17, subtype: 0))
+        XCTAssertThrowsError(try XiaomiProtobuf.buildCommand(type: 17, subtype: 1))
+        XCTAssertThrowsError(try XiaomiProtobuf.buildCommand(type: 2, subtype: 5))
+        XCTAssertThrowsError(try XiaomiProtobuf.buildCommand(type: 2, subtype: 10))
+        XCTAssertThrowsError(try XiaomiProtobuf.buildCommand(type: 20, subtype: 0))
+        XCTAssertThrowsError(try XiaomiProtobuf.buildCommand(type: 20, subtype: 1))
+    }
 }

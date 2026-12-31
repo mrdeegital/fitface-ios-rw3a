@@ -68,6 +68,10 @@ struct HomeView: View {
                     }
                 }
                 Button("Batal", role: .cancel) { facePendingDelete = nil }
+            } message: {
+                if let face = facePendingDelete {
+                    Text("Watch face custom \"\(face.name)\" (ID \(face.id)) akan dihapus\(face.isActive ? " setelah dialihkan sementara ke face bawaan pabrik" : ""). Watch face bawaan pabrik (canDelete=false) tidak pernah dihapus.")
+                }
             }
         }
     }
@@ -286,7 +290,7 @@ struct HomeView: View {
                                 .buttonStyle(.bordered)
                                 .controlSize(.small)
                             }
-                            if face.canDelete && !face.isActive {
+                            if face.canDelete {
                                 Button(role: .destructive) {
                                     facePendingDelete = face
                                 } label: {
@@ -294,6 +298,10 @@ struct HomeView: View {
                                 }
                                 .buttonStyle(.bordered)
                                 .controlSize(.small)
+                            } else {
+                                Image(systemName: "lock.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(TVATheme.muted)
                             }
                         }
                         .padding(10)

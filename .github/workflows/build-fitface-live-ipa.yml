@@ -106,6 +106,25 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Print :CFBundleName" "$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist"
+
+          # Verify bundled watchfaces exist inside BundledWatchFaces folder and match expected SHA-256
+          test -d "$APP_PATH/BundledWatchFaces"
+          python3 - "$APP_PATH/BundledWatchFaces" <<'PY'
+          import hashlib, pathlib, sys
+          folder = pathlib.Path(sys.argv[1])
+          expected = {
+              "HelloKitty_RW3A_v1.bin": "ea31333d2ae96c87a0c65dc7ae2ebc036f82befe6846ea4c79a30d8ae02f363a",
+              "TVA_Loki_TemPad_RW3A_v4.bin": "742c92eba320a4a4b0f7c8fc4744d223b62c1f113557d6b4beb537d3c0d9fac6",
+              "TVA_Loki_TemPad_RW3A_v5.bin": "0ba19e363d5e72383a5e91463074d5b8f4469aad016678f36ae9a99e0fb65016",
+          }
+          for name, want in expected.items():
+              p = folder / name
+              assert p.is_file(), f"Missing bundled watchface in BundledWatchFaces/: {name}"
+              got = hashlib.sha256(p.read_bytes()).hexdigest()
+              assert got == want, f"SHA-256 mismatch for {name}: got {got}, expected {want}"
+              print(f"Verified BundledWatchFaces/{name} SHA-256: {got}")
+          PY
 
           rm -rf build/ipa build/FitFace-Live.ipa
           mkdir -p build/ipa/Payload
@@ -131,7 +150,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
+          name: FitFace Live ${{ github.ref_name }}
+          body_path: RELEASE_NOTES.md
           files: |
             ${{ steps.locate.outputs.project_dir }}/build/FitFace-Live.ipa
             ${{ steps.locate.outputs.project_dir }}/build/FitFace-Live.ipa.sha256

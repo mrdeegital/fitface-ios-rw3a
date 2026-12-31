@@ -380,7 +380,7 @@ public enum XiaomiProtobuf {
         case systemBattery(level: Int, state: Int)
         case systemDeviceInfo(serial: String, firmware: String, model: String)
         case watchFaceList([InstalledWatchFaceSummary])
-        case watchFaceInstallAck(status: Int)
+        case watchFaceInstallAck(WatchFaceInstallAck)
         case watchFaceSetAck(ack: Int)
         case watchFaceDeleteAck(ack: Int)
         case dataUploadAck(errno: Int, resumePosition: Int, chunkSize: Int)
@@ -438,33 +438,60 @@ public enum XiaomiProtobuf {
             }
         }
 
-        if cmdType == cmdTypeWatchface, let wfBytes = top[6]?.first?.dataValue {
-            let wf = try decodeMessage(wfBytes)
-            switch subtype {
-            case cmdWatchfaceList:
-                var faces: [InstalledWatchFaceSummary] = []
-                if let listBytes = wf[1]?.first?.dataValue {
-                    let listMsg = try decodeMessage(listBytes)
-                    for entryVal in listMsg[1] ?? [] {
-                        guard let entryBytes = entryVal.dataValue else { continue }
-                        let info = try decodeMessage(entryBytes)
-                        faces.append(InstalledWatchFaceSummary(
-                            id: info[1]?.first?.stringValue ?? "unknown",
-                            name: info[2]?.first?.stringValue ?? "Watch Face",
-                            isActive: (info[3]?.first?.uint64Value ?? 0) != 0,
-                            canDelete: (info[4]?.first?.uint64Value ?? 0) != 0
-                        ))
-                    }
+        if cmdType == cmdTypeWatchface {
+            if subtype == cmdWatchfaceInstall {
+                let wf = try top[6]?.first?.dataValue.map { try decodeMessage($0) } ?? [:]
+                // FW 2.7.92 (RW3A) replies with watchface field 9:
+                // { 1: id, 2: status (0 = accepted), 4: chunkSize }.
+                // Older schema used flat field 5 installStatus; parse BOTH and keep raw hex.
+                let field5Status = wf[5]?.first?.uint64Value.map { Int($0) }
+                var field9ID: String?
+                var field9Status: Int?
+                var field9ChunkSize: Int?
+                if let ackBytes = wf[9]?.first?.dataValue {
+                    let ack = try decodeMessage(ackBytes)
+                    field9ID = ack[1]?.first?.stringValue
+                    field9Status = ack[2]?.first?.uint64Value.map { Int($0) }
+                    field9ChunkSize = ack[4]?.first?.uint64Value.map { Int($0) }
                 }
-                return .watchFaceList(faces)
-            case cmdWatchfaceInstall:
-                return .watchFaceInstallAck(status: Int(wf[5]?.first?.uint64Value ?? 255))
-            case cmdWatchfaceSet:
-                return .watchFaceSetAck(ack: Int(wf[4]?.first?.uint64Value ?? 0))
-            case cmdWatchfaceDelete:
-                return .watchFaceDeleteAck(ack: Int(wf[4]?.first?.uint64Value ?? 0))
-            default:
-                break
+                let resolvedStatus = field5Status ?? field9Status
+                let rawHex = raw.map { String(format: "%02x", $0) }.joined()
+                return .watchFaceInstallAck(WatchFaceInstallAck(
+                    status: resolvedStatus,
+                    field5Status: field5Status,
+                    field9WatchfaceID: field9ID,
+                    field9Status: field9Status,
+                    field9ChunkSize: field9ChunkSize,
+                    topStatus: status,
+                    rawHex: rawHex
+                ))
+            }
+            if let wfBytes = top[6]?.first?.dataValue {
+                let wf = try decodeMessage(wfBytes)
+                switch subtype {
+                case cmdWatchfaceList:
+                    var faces: [InstalledWatchFaceSummary] = []
+                    if let listBytes = wf[1]?.first?.dataValue {
+                        let listMsg = try decodeMessage(listBytes)
+                        for entryVal in listMsg[1] ?? [] {
+                            guard let entryBytes = entryVal.dataValue else { continue }
+                            let info = try decodeMessage(entryBytes)
+                            faces.append(InstalledWatchFaceSummary(
+                                id: info[1]?.first?.stringValue ?? "unknown",
+                                name: info[2]?.first?.stringValue ?? "Watch Face",
+                                isActive: (info[3]?.first?.uint64Value ?? 0) != 0,
+                                canDelete: (info[4]?.first?.uint64Value ?? 0) != 0
+                            ))
+                        }
+                    }
+                    return .watchFaceList(faces)
+                case cmdWatchfaceSet:
+                    return .watchFaceSetAck(ack: Int(wf[4]?.first?.uint64Value ?? 0))
+                case cmdWatchfaceDelete:
+                    return .watchFaceDeleteAck(ack: Int(wf[4]?.first?.uint64Value ?? 0))
+                default:
+                    break
+                }
             }
         }
 

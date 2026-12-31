@@ -122,8 +122,16 @@ final class WatchFaceTransferAndStorageTests: XCTestCase {
         )
         XCTAssertEqual(commandLabels, ["wf_install_start"])
 
-        // Watch accepts slot (status = 0)
-        engine.handleWatchFaceInstallAck(status: 0)
+        // Watch accepts slot via real RW3A FW 2.7.92 field-9 nested ack ({1:id, 2:0, 4:4096})
+        let field9Raw = Data([
+            0x08, 0x04, 0x10, 0x04, 0x32, 0x12, 0x4a, 0x10,
+            0x0a, 0x09, 0x38, 0x37, 0x36, 0x37, 0x36, 0x32, 0x37, 0x34, 0x34,
+            0x10, 0x00, 0x20, 0x80, 0x20
+        ])
+        guard case let .watchFaceInstallAck(ack) = try XiaomiProtobuf.parseIncomingCommand(field9Raw) else {
+            return XCTFail("Expected parsed field-9 install ack")
+        }
+        engine.handleWatchFaceInstallAck(ack)
         XCTAssertEqual(commandLabels.last, "data_upload_req")
 
         // Watch accepts Mass Data upload with chunkSize = 4096
@@ -153,5 +161,96 @@ final class WatchFaceTransferAndStorageTests: XCTestCase {
         }
         XCTAssertEqual(recordedHistory?.succeeded, true)
         XCTAssertEqual(recordedHistory?.verifiedOnWatch, true)
+    }
+
+    func testSlotFullCheckProtectsFactoryFacesAndBlocksBlindCMD44() throws {
+        let binURL = try bundledURL(named: "HelloKitty_RW3A_v1")
+        let binData = try Data(contentsOf: binURL)
+        let parsed = WatchFaceParser.parse(data: binData, fileName: "HelloKitty_RW3A_v1.bin")
+        let targetSlotID = try XCTUnwrap(parsed.report.watchfaceID)
+
+        let record = WatchFaceRecord(
+            title: "Hello Kitty Tea Party v1",
+            subtitle: "V3",
+            fileName: "HelloKitty_RW3A_v1.bin",
+            format: .xiaomiV3RW3A,
+            origin: .bundledSample,
+            watchfaceID: targetSlotID,
+            fileSizeBytes: binData.count,
+            sha256Hex: parsed.report.sha256Hex,
+            md5Hex: parsed.report.md5Hex
+        )
+
+        let factory1 = InstalledWatchFaceSummary(id: "1001", name: "Factory Digital", isActive: false, canDelete: false)
+        let factory2 = InstalledWatchFaceSummary(id: "1002", name: "Factory Analog", isActive: false, canDelete: false)
+        let custom1 = InstalledWatchFaceSummary(id: "895141174", name: "TVA_Loki_TemPad", isActive: true, canDelete: true)
+        let custom2 = InstalledWatchFaceSummary(id: "849078251", name: "TVA_Loki_v4", isActive: false, canDelete: true)
+
+        // 1. Factory-only watch must NEVER offer factory faces for deletion
+        let factoryOnlyEval = WatchFaceSlotAnalyzer.evaluate(
+            installedFaces: [factory1, factory2],
+            targetWatchfaceID: targetSlotID,
+            maxCustomSlots: 2
+        )
+        XCTAssertEqual(factoryOnlyEval, .available(customCount: 0, maxCustomSlots: 2, totalCount: 2))
+
+        // 2. Full custom slots (2 custom + 2 factory) must pause BEFORE CMD 4:4 and expose ONLY canDelete=true faces
+        let logger = DiagnosticLogger()
+        let engine = WatchFaceTransferEngine(logger: logger)
+        var sentCommands: [String] = []
+        engine.onSendCommand = { label, _ in sentCommands.append(label) }
+
+        engine.startInstall(
+            record: record,
+            binaryData: binData,
+            deviceName: "Redmi Watch 3 Active 117E",
+            isAuthenticated: true,
+            hasMassUploadCharacteristic: true,
+            installedFaces: [factory1, factory2, custom1, custom2],
+            maxCustomSlots: 2
+        )
+
+        XCTAssertTrue(sentCommands.isEmpty, "CMD 4:4 must NOT be sent blindly when custom slots are full")
+        guard case let .slotFullConfirmationRequired(_, offeredFaces, maxSlots, reason) = engine.state else {
+            return XCTFail("Expected slotFullConfirmationRequired, got \(engine.state)")
+        }
+        XCTAssertEqual(maxSlots, 2)
+        XCTAssertEqual(offeredFaces.map(\.id), [custom1.id, custom2.id])
+        XCTAssertTrue(offeredFaces.allSatisfy(\.canDelete), "Factory faces (canDelete=false) must NEVER be offered for deletion")
+        XCTAssertTrue(reason.contains("canDelete=false"))
+
+        // 3. After deleting 1 custom face (1 custom left < 2), CMD 4:4 proceeds normally
+        engine.resetState()
+        engine.startInstall(
+            record: record,
+            binaryData: binData,
+            deviceName: "Redmi Watch 3 Active 117E",
+            isAuthenticated: true,
+            hasMassUploadCharacteristic: true,
+            installedFaces: [factory1, factory2, custom1],
+            maxCustomSlots: 2
+        )
+        XCTAssertEqual(sentCommands, ["wf_install_start"])
+
+        // 4. If CMD 4:4 still rejects with field-9 status=255, failure message & diagnostics retain raw hex + field 5/9
+        var f9Reject = XiaomiProtobuf.fieldString(1, targetSlotID)
+        f9Reject.append(XiaomiProtobuf.fieldVarint(2, 255))
+        f9Reject.append(XiaomiProtobuf.fieldVarint(4, 4096))
+        var rawReject = XiaomiProtobuf.fieldVarint(1, 4)
+        rawReject.append(XiaomiProtobuf.fieldVarint(2, 4))
+        rawReject.append(XiaomiProtobuf.fieldBytes(6, XiaomiProtobuf.fieldBytes(9, f9Reject)))
+        guard case let .watchFaceInstallAck(rejectAck) = try XiaomiProtobuf.parseIncomingCommand(rawReject) else {
+            return XCTFail("Expected install ack")
+        }
+        engine.handleWatchFaceInstallAck(rejectAck)
+
+        guard case let .failed(step, failReason, _) = engine.state else {
+            return XCTFail("Expected failed state on status=255")
+        }
+        XCTAssertEqual(step, .requestSlot)
+        XCTAssertTrue(failReason.contains("raw=\(rejectAck.rawHex)"))
+        XCTAssertTrue(failReason.contains("field5=ABSENT"))
+        XCTAssertTrue(failReason.contains("status=255"))
+        XCTAssertTrue(logger.entries.contains { $0.message.contains(rejectAck.rawHex) })
     }
 }

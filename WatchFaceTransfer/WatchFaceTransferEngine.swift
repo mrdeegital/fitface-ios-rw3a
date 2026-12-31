@@ -52,7 +52,10 @@ public final class WatchFaceTransferEngine: ObservableObject {
         binaryData: Data,
         deviceName: String,
         isAuthenticated: Bool,
-        hasMassUploadCharacteristic: Bool
+        hasMassUploadCharacteristic: Bool,
+        installedFaces: [InstalledWatchFaceSummary]? = nil,
+        maxCustomSlots: Int = RedmiWatch3ActiveSpec.maxCustomWatchFaceSlots,
+        allowProceedWhenSlotsFull: Bool = false
     ) {
         guard !state.isActive else {
             logger.warning(.transfer, "Transfer lain masih berjalan.")
@@ -93,6 +96,56 @@ public final class WatchFaceTransferEngine: ObservableObject {
         let slotID = (record.watchfaceID.allSatisfy(\.isNumber) && !record.watchfaceID.isEmpty)
             ? record.watchfaceID
             : (parsed.report.watchfaceID ?? WatchFaceParser.deriveNumericWatchFaceID(sha256Hex: parsed.report.sha256Hex))
+
+        // Step 1b: Explicit Pre-CMD 4:4 Slot & Collision Check (factory faces canDelete=false are strictly protected)
+        if let faces = installedFaces {
+            let faceSummary = faces.map { "\($0.id)|\($0.name)|active=\($0.isActive)|canDelete=\($0.canDelete)" }.joined(separator: "; ")
+            let customCount = faces.filter(\.canDelete).count
+            let factoryCount = faces.count - customCount
+            logger.proto(.transfer, "Pre-flight daftar face jam sebelum CMD 4:4 (\(faces.count) item; custom=\(customCount), bawaan=\(factoryCount)): \(faceSummary)")
+
+            if !allowProceedWhenSlotsFull {
+                switch WatchFaceSlotAnalyzer.evaluate(
+                    installedFaces: faces,
+                    targetWatchfaceID: slotID,
+                    maxCustomSlots: maxCustomSlots
+                ) {
+                case let .customSlotsFull(customFaces, limit, total):
+                    let reason = "Slot watch face custom di jam penuh (\(customFaces.count)/\(limit) custom dari \(total) total face). Pilih 1 watch face custom untuk dihapus (dengan konfirmasi) sebelum mengirim CMD 4:4 agar jam tidak menolak dengan status 255. Face bawaan pabrik (canDelete=false) dilindungi dan tidak akan dihapus."
+                    logger.warning(.transfer, reason)
+                    state = .slotFullConfirmationRequired(
+                        targetRecord: record,
+                        customFaces: customFaces,
+                        maxCustomSlots: limit,
+                        reason: reason
+                    )
+                    return
+
+                case let .alreadyInstalled(existing):
+                    if existing.canDelete {
+                        let reason = "Watch face ID \(slotID) (\"\(existing.name)\") sudah terpasang di jam. Anda bisa langsung mengaktifkannya di tab Home, atau hapus versi lama (konfirmasi) lalu pasang ulang."
+                        logger.warning(.transfer, reason)
+                        state = .slotFullConfirmationRequired(
+                            targetRecord: record,
+                            customFaces: [existing],
+                            maxCustomSlots: maxCustomSlots,
+                            reason: reason
+                        )
+                        return
+                    } else {
+                        fail(
+                            step: .requestSlot,
+                            reason: "ID watch face \(slotID) bentrok dengan watch face bawaan pabrik (\"\(existing.name)\", canDelete=false). Face bawaan pabrik tidak boleh dihapus.",
+                            retryable: false
+                        )
+                        return
+                    }
+
+                case .available, .factoryOnlyConstrained:
+                    break
+                }
+            }
+        }
 
         let activeJob = ActiveJob(
             record: record,
@@ -164,18 +217,25 @@ public final class WatchFaceTransferEngine: ObservableObject {
     // MARK: - Protocol Event Handlers
 
     public func handleWatchFaceInstallAck(status: Int) {
+        handleWatchFaceInstallAck(WatchFaceInstallAck(status: status, field5Status: status, rawHex: ""))
+    }
+
+    public func handleWatchFaceInstallAck(_ ack: WatchFaceInstallAck) {
         guard let active = job else { return }
         watchdogTask?.cancel()
 
-        guard status == 0 else {
+        guard ack.status == 0 else {
+            logger.error(.transfer, "CMD 4:4 GAGAL — \(ack.diagnosticSummary) | targetID=\(active.watchfaceSlotID)")
             let reason: String
-            switch status {
+            switch ack.status {
+            case nil:
+                reason = "Respons CMD 4:4 tidak memuat field status di field 5 maupun field 9 (\(ack.diagnosticSummary)). Periksa tab Diagnostics untuk raw bytes respons jam."
             case 2:
-                reason = "Watch face ID \(active.watchfaceSlotID) sudah terpasang di jam (status=2). Coba aktifkan langsung dari tab Home."
-            default:
-                reason = "Jam menolak permintaan instalasi watch face (installStatus=\(status)). Periksa sisa slot watch face atau baterai jam."
+                reason = "Watch face ID \(active.watchfaceSlotID) bentrok / sudah terpasang di jam (status=2). Aktifkan langsung dari daftar jam atau hapus face custom lama terlebih dahulu. [\(ack.diagnosticSummary)]"
+            case let st?:
+                reason = "Jam menolak permintaan instalasi di CMD 4:4 (installStatus=\(st)). Periksa apakah slot watch face custom penuh, ruang flash kurang, atau file ditolak firmware (hapus 1 face custom canDelete=true jika penuh; jangan hapus face bawaan). [\(ack.diagnosticSummary)]"
             }
-            fail(step: .requestSlot, reason: reason, retryable: status != 2)
+            fail(step: .requestSlot, reason: reason, retryable: ack.status != 2)
             return
         }
 
@@ -194,7 +254,7 @@ public final class WatchFaceTransferEngine: ObservableObject {
 
         do {
             let req = try XiaomiProtobuf.buildWatchFaceDataUploadRequest(watchfaceBytes: active.binaryData)
-            logger.success(.transfer, "CMD 4:4 OK (status=0). Mengirim CMD 22:0 DataUploadRequest (TYPE_WATCHFACE=16)...")
+            logger.success(.transfer, "CMD 4:4 OK (\(ack.diagnosticSummary)). Mengirim CMD 22:0 DataUploadRequest (TYPE_WATCHFACE=16)...")
             onSendCommand?("data_upload_req", req)
             armWatchdog(step: .negotiateMassData, message: "Timeout menunggu DataUploadAck (CMD 22:0) dari jam.")
         } catch {

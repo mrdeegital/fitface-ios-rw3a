@@ -137,7 +137,7 @@ struct SettingsView: View {
                 }
 
                 Section("About & Safety") {
-                    row("App", "FitFace Live (Rebased on FitFace iOS v2.1)")
+                    row("App", "FitFace Live v2.2.1 (Build 7)")
                     row("Watch", "Redmi Watch 3 Active (M2235W1)")
                     row("SideStore", "1 App ID • 0 Paid Entitlements")
                     row("Safety Gate", "OTA Firmware & Factory Reset Blocked")

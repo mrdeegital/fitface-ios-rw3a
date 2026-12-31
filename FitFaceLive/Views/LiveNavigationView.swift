@@ -172,7 +172,7 @@ struct LiveNavigationView: View {
 
                 HStack(spacing: 10) {
                     Button {
-                        sendTest(.turnRight)
+                        sendLocalANCSTest(.turnRight)
                     } label: {
                         Label(
                             liveBridge.countdownSeconds > 0 ? "Firing in \(liveBridge.countdownSeconds)s…" : "Send Test Notification",
@@ -186,13 +186,28 @@ struct LiveNavigationView: View {
                     .disabled(liveBridge.countdownSeconds > 0)
 
                     Button {
-                        sendTest(.straight)
+                        sendLocalANCSTest(.straight)
                     } label: {
                         Text("↑ 500 m")
                     }
                     .buttonStyle(.bordered)
                     .disabled(liveBridge.countdownSeconds > 0)
                 }
+
+                if deviceManager.connectionState == .authenticatedReady {
+                    Button {
+                        sendDirectBLETest(.turnRight)
+                    } label: {
+                        Label("Kirim Test Langsung via BLE V1 (CMD 7:0)", systemImage: "dot.radiowaves.left.and.right")
+                            .font(.caption.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                }
+
+                Text("Send Test Notification memicu notifikasi iOS lokal sungguhan agar diteruskan ke jam lewat iOS ANCS + Mi Fitness \"Other\".")
+                    .font(.caption2)
+                    .foregroundStyle(TVATheme.muted)
 
                 if let summary = feedbackText ?? liveBridge.lastTestSummary {
                     Text(summary)
@@ -212,23 +227,24 @@ struct LiveNavigationView: View {
                     .font(.headline)
                     .foregroundStyle(TVATheme.cream)
 
-                // Google Maps (Supported with exact Live Activities OFF configuration)
+                // Google Maps / Apple Maps (Honest official iOS ANCS + Mi Fitness "Other" path)
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Label("Google Maps", systemImage: "map.fill")
+                        Label("Maps via ANCS + Mi Fitness \"Other\"", systemImage: "map.fill")
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(TVATheme.cream)
                         Spacer()
-                        StatusPill("Works via iOS ANCS", color: TVATheme.success)
+                        StatusPill("iOS ANCS", color: TVATheme.success)
                     }
-                    Text("Configured via iPhone Settings + Mi Fitness \"Other\" (works with Windows PC turned OFF):")
+                    Text("Batas iOS non-jailbreak: tidak ada intercept langsung ke Google Maps/Waze. Jalur resmi adalah notifikasi standar iOS yang diteruskan ke jam lewat ANCS + Mi Fitness kategori \"Other\" (Lainnya):")
                         .font(.caption)
                         .foregroundStyle(TVATheme.muted)
                     VStack(alignment: .leading, spacing: 4) {
-                        stepRow("1.", "Mi Fitness → Device → Notifications → turn \"Other\" ON (and Bluetooth (i) → Share System Notifications ON).")
-                        stepRow("2.", "CRITICAL: iPhone Settings → Google Maps → Live Activities OFF, and inside Google Maps → Settings → Navigation → Glanceable directions OFF. Standard ANCS cannot forward Live Activities; turning this OFF restores turn-by-turn banners when locked/backgrounded.")
-                        stepRow("3.", "iPhone Settings → Notifications → Google Maps → Allow, Lock Screen, Notification Center, Banners, Time-Sensitive ON, Show Previews: Always.")
-                        stepRow("4.", "Tip: Turn on an iOS Driving Focus allowing only Google Maps so Mi Fitness \"Other\" does not buzz for unrelated apps.")
+                        stepRow("1.", "Aktifkan notifikasi Maps di iOS: Settings → Notifications → Google Maps (atau Apple Maps) → Allow Notifications, Lock Screen, Notification Center, Banners, Time-Sensitive ON, Show Previews: Always.")
+                        stepRow("2.", "Matikan Live Activities & Glanceable directions: iPhone Settings → Google Maps → Live Activities OFF, dan di dalam Google Maps → Settings → Navigation → Glanceable directions OFF agar Google Maps memunculkan banner notifikasi standar yang bisa diteruskan ANCS.")
+                        stepRow("3.", "Izinkan Mi Fitness meneruskan kategori \"Other\" (Lainnya): Mi Fitness → Device → Notifications → aktifkan \"Other\", dan di iPhone Settings → Bluetooth → (i) Redmi Watch 3 Active → aktifkan Share System Notifications (jangan pernah Forget/Unpair jam!).")
+                        stepRow("4.", "Matikan Focus / Do Not Disturb (DND) yang memblokir notifikasi (atau izinkan Google Maps & FitFace Live di daftar Allowed Apps pada Focus yang aktif).")
+                        stepRow("5.", "Catatan penting: petunjuk arah hanya terkirim ke jam saat aplikasi Maps benar-benar menampilkan notifikasi standar iOS (mis. saat layar terkunci / Maps di latar belakang). Nyalakan Auto Screen Wake (CMD 7:7 + 2:15) di atas agar layar jam menyala saat notif masuk.")
                     }
                 }
 
@@ -241,9 +257,9 @@ struct LiveNavigationView: View {
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(TVATheme.cream)
                         Spacer()
-                        StatusPill("iOS Blocker", color: TVATheme.warning)
+                        StatusPill("Batas iOS", color: TVATheme.warning)
                     }
-                    Text("Waze on iOS does not post individual turn-by-turn Notification Center banners (only spoken audio and occasional hazard alerts), and iOS forbids third-party apps from reading Waze without jailbreak. Use Google Maps (above) or Apple Maps for locked-screen wrist alerts.")
+                    Text("Tidak ada intercept langsung Waze di iOS non-jailbreak. Waze di iOS tidak memunculkan banner notifikasi Notification Center per belokan (hanya audio & sebagian peringatan bahaya), sehingga ANCS tidak menerima arah per belokan dari Waze. Gunakan Google Maps (dengan langkah di atas) atau Apple Maps.")
                         .font(.caption)
                         .foregroundStyle(TVATheme.muted)
                 }
@@ -259,16 +275,16 @@ struct LiveNavigationView: View {
         }
     }
 
-    private func sendTest(_ preset: NavigationTestPreset) {
-        if deviceManager.connectionState == .authenticatedReady && !lockScreenDelay {
-            deviceManager.sendNavigationTestNotification(title: preset.title, body: preset.body, autoDismissAfter: 8)
-            feedbackText = "Sent directly over Xiaomi BLE V1 (CMD 7:0): \(preset.label)"
-        } else {
-            feedbackText = nil
-            Task {
-                await liveBridge.sendANCSTest(preset, delaySeconds: lockScreenDelay ? 3 : 0)
-            }
+    private func sendLocalANCSTest(_ preset: NavigationTestPreset) {
+        feedbackText = nil
+        Task {
+            await liveBridge.sendANCSTest(preset, delaySeconds: lockScreenDelay ? 3 : 0)
         }
+    }
+
+    private func sendDirectBLETest(_ preset: NavigationTestPreset) {
+        deviceManager.sendNavigationTestNotification(title: preset.title, body: preset.body, autoDismissAfter: 8)
+        feedbackText = "Sent directly over Xiaomi BLE V1 (CMD 7:0): \(preset.label)"
     }
 
     private func stepRow(_ num: String, _ text: String) -> some View {

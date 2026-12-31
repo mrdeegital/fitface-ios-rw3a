@@ -79,6 +79,30 @@ struct DiagnosticsView: View {
                             .foregroundStyle(TVATheme.muted)
                     }
                 }
+
+                if !deviceManager.telemetry.installedWatchFaces.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Watch Face di Jam (\(deviceManager.telemetry.installedWatchFaces.count) item • custom=\(deviceManager.telemetry.customWatchFaces.count), bawaan=\(deviceManager.telemetry.factoryWatchFaces.count)):")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(TVATheme.amber)
+                        ForEach(deviceManager.telemetry.installedWatchFaces) { face in
+                            Text("• \(face.name) | id=\(face.id) | active=\(face.isActive) | canDelete=\(face.canDelete)")
+                                .font(.system(size: 10, design: .monospaced))
+                                .foregroundStyle(TVATheme.cream)
+                        }
+                    }
+                }
+
+                if let rawAck = deviceManager.telemetry.lastRawInstallAckDiagnostic {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Last Raw CMD 4:4 Response:")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(TVATheme.amber)
+                        Text(rawAck)
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundStyle(TVATheme.cream)
+                    }
+                }
             }
         }
     }

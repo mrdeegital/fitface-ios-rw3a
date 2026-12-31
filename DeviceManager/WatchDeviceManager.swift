@@ -50,6 +50,7 @@ public final class WatchDeviceManager: ObservableObject {
     private let channelWrite = XiaomiChannelV1(name: "0x0052", isEncryptedChannel: true, incrementNonce: true)
     private let channelUpload = XiaomiChannelV1(name: "0x0055", isEncryptedChannel: true, incrementNonce: false)
     private var cancellables: Set<AnyCancellable> = []
+    private var pendingWatchFaceListWaiters: [UUID: CheckedContinuation<[InstalledWatchFaceSummary], Never>] = [:]
 
     private static let targetMACKey = "fitface.standalone.target_mac"
     private static let autoReconnectKey = "fitface.standalone.auto_reconnect"
@@ -193,24 +194,94 @@ public final class WatchDeviceManager: ObservableObject {
     }
 
     /// Direct BLE Watch Face installation (Primary Feature — Independent of Mi Fitness).
-    public func installWatchFace(_ record: WatchFaceRecord) {
+    /// Reads a fresh watch face list (CMD 4:0) before CMD 4:4 so custom slot limits are handled explicitly.
+    public func installWatchFace(_ record: WatchFaceRecord, allowProceedWhenSlotsFull: Bool = false) {
         lastError = nil
+        let binaryData: Data
         do {
-            let binaryData = try library.loadBinaryData(for: record)
-            connectionState = (connectionState == .authenticatedReady) ? .transferring : connectionState
+            binaryData = try library.loadBinaryData(for: record)
+        } catch {
+            lastError = "Gagal membaca file watch face dari penyimpanan lokal: \(error.localizedDescription)"
+            logger.error(.storage, lastError ?? "")
+            return
+        }
+
+        guard authCoordinator.session?.isAuthenticated == true else {
             transferEngine.startInstall(
                 record: record,
                 binaryData: binaryData,
                 deviceName: telemetry.peripheralName,
-                isAuthenticated: authCoordinator.session?.isAuthenticated == true,
+                isAuthenticated: false,
                 hasMassUploadCharacteristic: telemetry.hasDataUploadChar
             )
-            if !transferEngine.state.isActive && connectionState == .transferring {
-                connectionState = (authCoordinator.session?.isAuthenticated == true) ? .authenticatedReady : .connectedUnauthenticated
+            return
+        }
+
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let faces = await self.fetchFreshWatchFaceListBeforeInstall()
+            guard self.authCoordinator.session?.isAuthenticated == true else { return }
+            self.connectionState = (self.connectionState == .authenticatedReady) ? .transferring : self.connectionState
+            self.transferEngine.startInstall(
+                record: record,
+                binaryData: binaryData,
+                deviceName: self.telemetry.peripheralName,
+                isAuthenticated: true,
+                hasMassUploadCharacteristic: self.telemetry.hasDataUploadChar,
+                installedFaces: faces,
+                allowProceedWhenSlotsFull: allowProceedWhenSlotsFull
+            )
+            if !self.transferEngine.state.isActive && self.connectionState == .transferring {
+                self.connectionState = (self.authCoordinator.session?.isAuthenticated == true) ? .authenticatedReady : .connectedUnauthenticated
             }
-        } catch {
-            lastError = "Gagal membaca file watch face dari penyimpanan lokal: \(error.localizedDescription)"
-            logger.error(.storage, lastError ?? "")
+        }
+    }
+
+    /// Deletes ONE user-confirmed custom watch face (`canDelete == true`) and immediately continues installation.
+    /// Factory faces (`canDelete == false`) are strictly blocked and never deleted.
+    public func deleteCustomWatchFaceAndInstall(
+        faceToDelete: InstalledWatchFaceSummary,
+        targetRecord: WatchFaceRecord
+    ) {
+        guard connectionState == .authenticatedReady, let session = authCoordinator.session else {
+            lastError = "Smartwatch belum terautentikasi BLE V1."
+            return
+        }
+        guard faceToDelete.canDelete else {
+            lastError = "Watch face bawaan pabrik (\(faceToDelete.name)) tidak boleh dihapus (canDelete=false)."
+            logger.error(.safety, "Penghapusan face bawaan pabrik diblokir: id=\(faceToDelete.id) name=\(faceToDelete.name) canDelete=false")
+            return
+        }
+
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            do {
+                if faceToDelete.isActive {
+                    guard let fallback = self.telemetry.installedWatchFaces.first(where: { !$0.canDelete && $0.id != faceToDelete.id })
+                        ?? self.telemetry.installedWatchFaces.first(where: { $0.id != faceToDelete.id }) else {
+                        self.lastError = "Tidak ada watch face lain di jam untuk menonaktifkan \"\(faceToDelete.name)\" sebelum dihapus."
+                        self.logger.warning(.safety, self.lastError ?? "")
+                        return
+                    }
+                    let setCmd = try XiaomiProtobuf.buildSetWatchFaceCommand(watchfaceID: fallback.id)
+                    self.channelWrite.enqueue(label: "switch_fallback_before_delete", payload: setCmd, cryptoSession: session)
+                    self.logger.proto(.transfer, "Face custom \"\(faceToDelete.name)\" sedang aktif; mengalihkan sementara ke \"\(fallback.name)\" (CMD 4:1) sebelum hapus.")
+                    try? await Task.sleep(nanoseconds: 700_000_000)
+                }
+
+                guard self.authCoordinator.session?.isAuthenticated == true, let activeSession = self.authCoordinator.session else { return }
+                let delCmd = try XiaomiProtobuf.buildDeleteWatchFaceCommand(watchfaceID: faceToDelete.id)
+                self.channelWrite.enqueue(label: "delete_custom_for_install_\(faceToDelete.id)", payload: delCmd, cryptoSession: activeSession)
+                self.logger.proto(.transfer, "Menghapus 1 watch face custom atas konfirmasi user: \(faceToDelete.name) (ID=\(faceToDelete.id), canDelete=true).")
+                self.triggerHaptic(.medium)
+
+                try? await Task.sleep(nanoseconds: 800_000_000)
+                self.transferEngine.resetState()
+                self.installWatchFace(targetRecord, allowProceedWhenSlotsFull: true)
+            } catch {
+                self.lastError = "Gagal menghapus face custom sebelum install: \(error.localizedDescription)"
+                self.logger.error(.transfer, self.lastError ?? "")
+            }
         }
     }
 
@@ -237,9 +308,35 @@ public final class WatchDeviceManager: ObservableObject {
 
     public func deleteUserWatchFaceOnWatch(_ face: InstalledWatchFaceSummary) {
         guard connectionState == .authenticatedReady, let session = authCoordinator.session else { return }
-        guard face.canDelete, !face.isActive else {
-            lastError = "Watch face sistem atau yang sedang aktif tidak boleh dihapus."
-            logger.warning(.safety, "Penghapusan ditolak: id=\(face.id) active=\(face.isActive) canDelete=\(face.canDelete)")
+        guard face.canDelete else {
+            lastError = "Watch face bawaan pabrik (\(face.name)) tidak boleh dihapus (canDelete=false)."
+            logger.warning(.safety, "Penghapusan face bawaan pabrik ditolak: id=\(face.id) active=\(face.isActive) canDelete=\(face.canDelete)")
+            return
+        }
+        if face.isActive {
+            guard let fallback = telemetry.installedWatchFaces.first(where: { !$0.canDelete && $0.id != face.id })
+                ?? telemetry.installedWatchFaces.first(where: { $0.id != face.id }) else {
+                lastError = "Watch face yang sedang aktif tidak boleh dihapus tanpa pengganti."
+                logger.warning(.safety, "Penghapusan ditolak: tidak ada face pengganti untuk id=\(face.id)")
+                return
+            }
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                do {
+                    let setCmd = try XiaomiProtobuf.buildSetWatchFaceCommand(watchfaceID: fallback.id)
+                    self.channelWrite.enqueue(label: "switch_before_delete_\(fallback.id)", payload: setCmd, cryptoSession: session)
+                    self.logger.proto(.proto, "Mengalihkan ke \"\(fallback.name)\" (CMD 4:1) sebelum menghapus custom face aktif \"\(face.name)\".")
+                    try? await Task.sleep(nanoseconds: 700_000_000)
+                    guard self.connectionState == .authenticatedReady, let activeSession = self.authCoordinator.session else { return }
+                    let delCmd = try XiaomiProtobuf.buildDeleteWatchFaceCommand(watchfaceID: face.id)
+                    self.channelWrite.enqueue(label: "delete_watchface_\(face.id)", payload: delCmd, cryptoSession: activeSession)
+                    let listCmd = try XiaomiProtobuf.buildRequestWatchFaceListCommand()
+                    self.channelWrite.enqueue(label: "refresh_after_delete", payload: listCmd, cryptoSession: activeSession)
+                    self.logger.proto(.proto, "Menghapus watch face pengguna di jam: \(face.name) (ID=\(face.id)).")
+                } catch {
+                    self.logger.error(.proto, error.localizedDescription)
+                }
+            }
             return
         }
         do {
@@ -296,6 +393,11 @@ public final class WatchDeviceManager: ObservableObject {
                         self.connectionState = (self.authCoordinator.session?.isAuthenticated == true) ? .authenticatedReady : .connectedUnauthenticated
                     }
                     self.triggerNotificationHaptic(.error)
+                case .slotFullConfirmationRequired:
+                    if self.connectionState == .transferring {
+                        self.connectionState = (self.authCoordinator.session?.isAuthenticated == true) ? .authenticatedReady : .connectedUnauthenticated
+                    }
+                    self.triggerNotificationHaptic(.warning)
                 case .cancelled:
                     if self.connectionState == .transferring {
                         self.connectionState = (self.authCoordinator.session?.isAuthenticated == true) ? .authenticatedReady : .connectedUnauthenticated
@@ -501,10 +603,18 @@ public final class WatchDeviceManager: ObservableObject {
                 logger.success(.system, "DeviceInfo: model=\(model), fw=\(fw), sn=\(serial)")
             case let .watchFaceList(faces):
                 telemetry.installedWatchFaces = faces
-                logger.success(.proto, "Daftar watch face jam diperbarui (\(faces.count) item).")
+                telemetry.watchFaceListLastUpdated = Date()
+                let customCount = faces.filter(\.canDelete).count
+                let factoryCount = faces.count - customCount
+                let faceSummary = faces.map { "\($0.id)|\($0.name)|active=\($0.isActive)|canDelete=\($0.canDelete)" }.joined(separator: "; ")
+                logger.success(.proto, "Daftar watch face jam diperbarui (\(faces.count) item; custom=\(customCount), bawaan=\(factoryCount)): \(faceSummary)")
                 transferEngine.handleWatchFaceListReceived(faces)
-            case let .watchFaceInstallAck(status):
-                transferEngine.handleWatchFaceInstallAck(status: status)
+                resumePendingWatchFaceListWaiters(with: faces)
+            case let .watchFaceInstallAck(ack):
+                let summary = ack.diagnosticSummary
+                telemetry.lastRawInstallAckDiagnostic = summary
+                logger.proto(.transfer, summary)
+                transferEngine.handleWatchFaceInstallAck(ack)
             case let .watchFaceSetAck(ack):
                 logger.success(.proto, "WatchfaceSet ACK=\(ack)")
                 transferEngine.handleWatchFaceSetAck(ack: ack)
@@ -520,7 +630,43 @@ public final class WatchDeviceManager: ObservableObject {
         }
     }
 
+    private func fetchFreshWatchFaceListBeforeInstall(timeoutSeconds: TimeInterval = 3.5) async -> [InstalledWatchFaceSummary] {
+        guard connectionState == .authenticatedReady, let session = authCoordinator.session else {
+            return telemetry.installedWatchFaces
+        }
+        do {
+            let listCmd = try XiaomiProtobuf.buildRequestWatchFaceListCommand()
+            channelWrite.enqueue(label: "preflight_list_watchfaces", payload: listCmd, cryptoSession: session)
+            logger.proto(.transfer, "Pre-flight: membaca daftar watch face dari jam (CMD 4:0) sebelum CMD 4:4...")
+        } catch {
+            logger.error(.proto, error.localizedDescription)
+            return telemetry.installedWatchFaces
+        }
+
+        let waiterID = UUID()
+        return await withCheckedContinuation { continuation in
+            pendingWatchFaceListWaiters[waiterID] = continuation
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(timeoutSeconds * 1_000_000_000))
+                guard let self, let pending = self.pendingWatchFaceListWaiters.removeValue(forKey: waiterID) else {
+                    return
+                }
+                self.logger.warning(.transfer, "Timeout membaca daftar watch face segar; menggunakan cache terakhir (\(self.telemetry.installedWatchFaces.count) item).")
+                pending.resume(returning: self.telemetry.installedWatchFaces)
+            }
+        }
+    }
+
+    private func resumePendingWatchFaceListWaiters(with faces: [InstalledWatchFaceSummary]) {
+        let waiters = pendingWatchFaceListWaiters
+        pendingWatchFaceListWaiters.removeAll()
+        for (_, continuation) in waiters {
+            continuation.resume(returning: faces)
+        }
+    }
+
     private func resetProtocolLayers() {
+        resumePendingWatchFaceListWaiters(with: telemetry.installedWatchFaces)
         authCoordinator.reset()
         channelRead.reset()
         channelWrite.reset()

@@ -89,7 +89,7 @@ public final class LiveNotificationBridge: NSObject, ObservableObject, UNUserNot
             : nil
 
         let request = UNNotificationRequest(
-            identifier: "fitfacelive.nav.test",
+            identifier: "fitfacelive.nav.test.\(UUID().uuidString.prefix(8))",
             content: content,
             trigger: trigger
         )

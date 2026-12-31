@@ -17,6 +17,8 @@ public enum RedmiWatch3ActiveSpec {
     public static let maxSafeWatchFaceBytes: Int = 2 * 1024 * 1024 // 2 MiB conservative flash limit
     public static let minValidWatchFaceBytes: Int = 128
     public static let expectedBLEChunkSize: Int = 4096
+    /// Conservative custom/downloaded watch face slot capacity on Redmi Watch 3 Active (M2235W1).
+    public static let maxCustomWatchFaceSlots: Int = 2
 }
 
 // MARK: - Watch Face Formats & Validation
@@ -284,6 +286,101 @@ public struct InstalledWatchFaceSummary: Identifiable, Equatable, Sendable {
     public let name: String
     public let isActive: Bool
     public let canDelete: Bool
+
+    public init(id: String, name: String, isActive: Bool, canDelete: Bool) {
+        self.id = id
+        self.name = name
+        self.isActive = isActive
+        self.canDelete = canDelete
+    }
+}
+
+/// Structured CMD 4:4 (`WatchfaceInstallStart`) response capturing BOTH flat field 5
+/// and nested field 9 (`{1: id, 2: status, 4: chunkSize}` used by RW3A FW 2.7.92) plus raw hex.
+public struct WatchFaceInstallAck: Equatable, Sendable {
+    public let status: Int?
+    public let field5Status: Int?
+    public let field9WatchfaceID: String?
+    public let field9Status: Int?
+    public let field9ChunkSize: Int?
+    public let topStatus: UInt32?
+    public let rawHex: String
+
+    public init(
+        status: Int?,
+        field5Status: Int? = nil,
+        field9WatchfaceID: String? = nil,
+        field9Status: Int? = nil,
+        field9ChunkSize: Int? = nil,
+        topStatus: UInt32? = nil,
+        rawHex: String
+    ) {
+        self.status = status
+        self.field5Status = field5Status
+        self.field9WatchfaceID = field9WatchfaceID
+        self.field9Status = field9Status
+        self.field9ChunkSize = field9ChunkSize
+        self.topStatus = topStatus
+        self.rawHex = rawHex
+    }
+
+    public var diagnosticSummary: String {
+        let resolved = status.map(String.init) ?? "ABSENT"
+        let f5 = field5Status.map(String.init) ?? "ABSENT"
+        let f9: String
+        if field9WatchfaceID != nil || field9Status != nil || field9ChunkSize != nil {
+            let idStr = field9WatchfaceID ?? "-"
+            let stStr = field9Status.map(String.init) ?? "ABSENT"
+            let csStr = field9ChunkSize.map(String.init) ?? "-"
+            f9 = "{id=\(idStr), status=\(stStr), chunkSize=\(csStr)}"
+        } else {
+            f9 = "ABSENT"
+        }
+        let top = topStatus.map(String.init) ?? "-"
+        return "CMD 4:4 RX raw=\(rawHex) status=\(resolved) field5=\(f5) field9=\(f9) topStatus=\(top)"
+    }
+}
+
+public enum WatchFaceSlotStatus: Equatable, Sendable {
+    case available(customCount: Int, maxCustomSlots: Int, totalCount: Int)
+    case alreadyInstalled(existing: InstalledWatchFaceSummary)
+    case customSlotsFull(customFaces: [InstalledWatchFaceSummary], maxCustomSlots: Int, totalCount: Int)
+    case factoryOnlyConstrained(factoryCount: Int)
+}
+
+/// Evaluates smartwatch watch face slots before CMD 4:4.
+/// Factory watch faces (`canDelete == false`) are strictly protected and never offered for deletion.
+public enum WatchFaceSlotAnalyzer {
+    public static func evaluate(
+        installedFaces: [InstalledWatchFaceSummary],
+        targetWatchfaceID: String,
+        maxCustomSlots: Int = RedmiWatch3ActiveSpec.maxCustomWatchFaceSlots
+    ) -> WatchFaceSlotStatus {
+        let customFaces = installedFaces.filter(\.canDelete)
+        let factoryFaces = installedFaces.filter { !$0.canDelete }
+
+        if let existing = installedFaces.first(where: { $0.id == targetWatchfaceID }) {
+            return .alreadyInstalled(existing: existing)
+        }
+
+        let safeLimit = max(1, maxCustomSlots)
+        if customFaces.count >= safeLimit {
+            if !customFaces.isEmpty {
+                return .customSlotsFull(
+                    customFaces: customFaces,
+                    maxCustomSlots: safeLimit,
+                    totalCount: installedFaces.count
+                )
+            }
+            return .factoryOnlyConstrained(factoryCount: factoryFaces.count)
+        }
+
+        return .available(
+            customCount: customFaces.count,
+            maxCustomSlots: safeLimit,
+            totalCount: installedFaces.count
+        )
+    }
 }
 
 public struct ConnectedWatchTelemetry: Equatable, Sendable {
@@ -306,6 +403,16 @@ public struct ConnectedWatchTelemetry: Equatable, Sendable {
     public var hasDataUploadChar: Bool = false
     public var negotiatedWriteMTU: Int = 20
     public var installedWatchFaces: [InstalledWatchFaceSummary] = []
+    public var watchFaceListLastUpdated: Date?
+    public var lastRawInstallAckDiagnostic: String?
+
+    public var customWatchFaces: [InstalledWatchFaceSummary] {
+        installedWatchFaces.filter(\.canDelete)
+    }
+
+    public var factoryWatchFaces: [InstalledWatchFaceSummary] {
+        installedWatchFaces.filter { !$0.canDelete }
+    }
 }
 
 // MARK: - Direct BLE Watch Face Transfer State
@@ -332,6 +439,12 @@ public enum WatchFaceTransferStep: Int, CaseIterable, Sendable {
 
 public enum WatchFaceTransferState: Equatable, Sendable {
     case idle
+    case slotFullConfirmationRequired(
+        targetRecord: WatchFaceRecord,
+        customFaces: [InstalledWatchFaceSummary],
+        maxCustomSlots: Int,
+        reason: String
+    )
     case inProgress(
         step: WatchFaceTransferStep,
         progress: Double,
@@ -359,7 +472,7 @@ public enum WatchFaceTransferState: Equatable, Sendable {
 
     public var progressFraction: Double {
         switch self {
-        case .idle, .failed, .cancelled: return 0
+        case .idle, .slotFullConfirmationRequired, .failed, .cancelled: return 0
         case let .inProgress(_, progress, _, _, _, _, _, _, _): return progress
         case .completed: return 1.0
         }
@@ -367,6 +480,7 @@ public enum WatchFaceTransferState: Equatable, Sendable {
 
     public var currentStep: WatchFaceTransferStep? {
         switch self {
+        case .slotFullConfirmationRequired: return .requestSlot
         case let .inProgress(step, _, _, _, _, _, _, _, _): return step
         case let .failed(step, _, _): return step
         case .completed: return .verifyOnWatch
