@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">FitFace</string>
+    <string name="nav_listener_label">FitFace Live Navigation Listener</string>
+</resources>
