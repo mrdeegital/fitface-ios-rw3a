@@ -1,31 +1,21 @@
-# Xcode & macOS
+# Build & generated artifacts
 build/
-DerivedData/
-*.xcworkspace/xcuserdata/
-*.xcodeproj/xcuserdata/
-*.xcodeproj/project.xcworkspace/xcuserdata/
-*.moved-aside
-*.pbxuser
-!default.pbxuser
-*.mode1v3
-!default.mode1v3
-*.mode2v3
-!default.mode2v3
-*.perspectivev3
-!default.perspectivev3
-*.xccheckout
-*.xcscmblueprint
-*.hmap
-*.ipa
-*.dSYM.zip
-*.dSYM
+dist/
+release-files/
+android/.gradle/
+android/local.properties
+android/app/build/
+android/build/
+ios/build/
+ios/*.xcodeproj/
+ios/DerivedData/
 
-# OS junk
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Python / temp
+# Python & IDE
+.venv/
 __pycache__/
 *.pyc
-.venv/
+.idea/
+.DS_Store
+*.iml
+*.keystore
+*.jks

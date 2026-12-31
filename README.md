@@ -1,32 +1,24 @@
-# FitFace Live — Simplified FitFace + Live Navigation for Redmi Watch 3 Active
+# FitFace Multi-Watch
 
-**No desktop map dashboard. No duplicate GPS app. No Windows PC needed outdoors.**
+Pendamping BLE lokal lintas platform (**Android** & **iOS**) untuk mengelola custom watch face dan notifikasi navigasi smartwatch **Redmi Watch**, dengan basis teruji fisik pada **Redmi Watch 3 Active (`M2235W1`, FW `2.7.92`)** dan arsitektur adapter multi-watch untuk keluarga Redmi Watch 3 / 4 / 5.
 
-This project was radically simplified and rebased directly on your proven working **[`mrdeegital/fitface-ios-rw3a`](https://github.com/mrdeegital/fitface-ios-rw3a)** codebase. The previous overengineered RedmiNav desktop routing application has been safely archived in [`archive/redminav-v3.0/`](file:///C:/Users/Administrator/.gemini/antigravity/scratch/redmi-watch-3-active-nav/archive/redminav-v3.0/).
+## Fitur Utama
+- **Watch Face Direct BLE (`Xiaomi BLE V1 / 0xFE95`):** Scan, hubung, autentikasi AES-128-CCM, baca info/baterai, daftar face di jam (`CMD 4:0`), library lokal + impor `.bin`/`.face` dengan dekode preview RLE-RGB565_LE, install (`4:4` → `22:0` → `0x0055` → `4:1` → `4:0`), ganti aktif, dan hapus face custom.
+- **Penanganan Slot Penuh & `installStatus=255`:** Parser CMD `4:4` membaca field `5` flat dan field `9` nested, mencatat raw bytes hex saat gagal, menampilkan daftar face di jam (`nama/id/canDelete/aktif`), dan menawarkan hapus face custom (`canDelete=true`) dengan konfirmasi tanpa menyentuh face pabrik (`canDelete=false`).
+- **Live Navigation:**
+  - **Android:** `NotificationListenerService` nyata menangkap notifikasi turn-by-turn Google Maps & Waze lalu meneruskannya ke jam via BLE (`CMD 7:0` / `7:1`) + Auto Screen Wake (`7:7` + `2:15`) + Test Notification.
+  - **iOS:** Jalur resmi ANCS + Mi Fitness `"Other"` + Auto Screen Wake (`7:7` + `2:15`) + Send Test Notification (tanpa fake Maps/Waze intercept).
+- **Keamanan:** Whitelist BLE ketat (OTA/Factory Reset/RPK diblokir permanen), Auth Key per perangkat hanya di Keychain/Keystore lokal.
 
----
+## Struktur Repo
+- `VERSION` — versi tunggal (`3.0.0`) untuk Android APK, iOS IPA, dan nama file Release.
+- `android/` — proyek Gradle Kotlin + Jetpack Compose (`minSdk 26`, `targetSdk 35`) + unit test JUnit4.
+- `ios/` — proyek SwiftUI + XcodeGen (`dev.fitface.ios.rw3a.standalone`, unsigned ARM64, 1 App ID, 0 paid entitlements, `BundledWatchFaces/` terverifikasi SHA-256) + 8 suite XCTest.
+- `.github/workflows/build-and-release.yml` — CI uji unit + build `FitFace-vX.Y.Z-android.apk`, `FitFace-vX.Y.Z-ios.ipa`, dan `CHECKSUMS.sha256`.
 
-## Start Here (2 Clear Paths)
-
-1. **60-Second Zero-Software Google Maps Setup (Try First!):**
-   - Read **[`GOOGLE_MAPS_WAZE_IOS_SETUP.md`](file:///C:/Users/Administrator/.gemini/antigravity/scratch/redmi-watch-3-active-nav/GOOGLE_MAPS_WAZE_IOS_SETUP.md)**.
-   - Key breakthrough: enabling Mi Fitness **`Other` (`Lainnya`)** + turning **Google Maps Live Activities / Glanceable directions OFF** forces Google Maps to emit standard Notification Center turn banners that iOS ANCS mirrors straight to your Redmi Watch 3 Active while locked/backgrounded (Windows PC completely shut down!).
-2. **One Combined Native iOS App — `FitFace Live` ([`FitFaceLive/`](file:///C:/Users/Administrator/.gemini/antigravity/scratch/redmi-watch-3-active-nav/FitFaceLive/)):**
-   - Preserves **100% of your working FitFace custom watchface app** (`Home`, `Library`, `Import`, `Install`, `Settings`, bundled watchfaces, SideStore 1-App-ID profile).
-   - Adds ONE clean **`Live Nav`** (`Live Navigation`) section:
-     - Live Watch Connection Status (BLE V1 + iOS ANCS — watchface installation is NOT mandatory).
-     - Real **Auto Screen Wake on Notifications** toggle (`CMD 7:7` + `CMD 2:15` from Xiaomi `wear_notification.proto` / `wear_system.proto`) so alerts actually light up your watch screen.
-     - Real **Send Test Notification** (`→ 200 m / Turn right / Jl. Jenderal Sudirman` and `↑ 500 m / Continue straight`) with a **3-second lock-screen countdown** to test iOS ANCS + Mi Fitness `"Other"` (or direct BLE V1 `CMD 7:0`).
-     - Honest Google Maps setup steps + exact Waze iOS platform blocker explanation (zero fake switches!).
-   - All technical Bluetooth diagnostics, MAC fields, Auth Key inputs, and logs are hidden under **Settings → Advanced Settings & Diagnostics**.
-
-## Files in This Simplified Workspace
-
-| Path | Purpose |
-|---|---|
-| [`GOOGLE_MAPS_WAZE_IOS_SETUP.md`](file:///C:/Users/Administrator/.gemini/antigravity/scratch/redmi-watch-3-active-nav/GOOGLE_MAPS_WAZE_IOS_SETUP.md) | Immediate 60-second Google Maps + Mi Fitness `"Other"` setup & hardware test steps |
-| [`FEASIBILITY_AND_BLOCKERS_REPORT.md`](file:///C:/Users/Administrator/.gemini/antigravity/scratch/redmi-watch-3-active-nav/FEASIBILITY_AND_BLOCKERS_REPORT.md) | Honest analysis of iOS ANCS, Live Activities, Mi Fitness `"Other"`, Waze blocker & EU DMA limits |
-| [`INSTALL_GUIDE.md`](file:///C:/Users/Administrator/.gemini/antigravity/scratch/redmi-watch-3-active-nav/INSTALL_GUIDE.md) | 3-step SideStore install guide for `FitFace-Live.ipa` |
-| [`SetupFitFaceLive.bat`](file:///C:/Users/Administrator/.gemini/antigravity/scratch/redmi-watch-3-active-nav/SetupFitFaceLive.bat) | Single lightweight verification & GitHub Actions publisher launcher |
-| [`FitFaceLive/`](file:///C:/Users/Administrator/.gemini/antigravity/scratch/redmi-watch-3-active-nav/FitFaceLive/) | Complete combined iOS SwiftUI app (rebased on `fitface-ios-rw3a` + `LiveNavigation` + 7 XCTest suites) |
-| [`archive/redminav-v3.0/`](file:///C:/Users/Administrator/.gemini/antigravity/scratch/redmi-watch-3-active-nav/archive/redminav-v3.0/) | Complete archive of the retired RedmiNav desktop/routing implementation |
+## Dokumen Terkait
+- [CONCEPT.md](CONCEPT.md) — arsitektur, adapter protokol, dan alur sistem.
+- [COMPATIBILITY.md](COMPATIBILITY.md) — matriks kompatibilitas Redmi Watch 3 / 4 / 5.
+- [INSTALL_GUIDE.md](INSTALL_GUIDE.md) — panduan instalasi Android APK & iOS IPA (SideStore).
+- [CHANGELOG.md](CHANGELOG.md) — ringkasan perubahan versi.
+- [AGENTS.md](AGENTS.md) — aturan keselamatan BLE dan privasi kunci.

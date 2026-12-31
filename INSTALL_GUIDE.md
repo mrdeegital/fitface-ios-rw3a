@@ -1,22 +1,20 @@
-# FitFace Live — Simple Installation Guide (iPhone 12 via SideStore)
+# Panduan Instalasi (`INSTALL_GUIDE.md`)
 
-> **Try Zero-Software Google Maps Setup First:** If you only want Google Maps turn notifications on your watch, follow [`GOOGLE_MAPS_WAZE_IOS_SETUP.md`](file:///C:/Users/Administrator/.gemini/antigravity/scratch/redmi-watch-3-active-nav/GOOGLE_MAPS_WAZE_IOS_SETUP.md) first (takes 60 seconds, zero app install).  
-> Install **FitFace Live** whenever you want your **custom watchfaces + Live Navigation lock-screen ANCS test + firmware Auto Screen Wake (`CMD 7:7` / `CMD 2:15`)** combined in one app.
+> **Peringatan:** Jangan pernah *unpair*, *forget device*, atau *factory reset* jam sebagai langkah rutin. Tutup sementara Mi Fitness dari App Switcher saat memakai koneksi BLE langsung FitFace, lalu buka kembali Mi Fitness bila diperlukan.
 
----
+## 1. Android (`FitFace-vX.Y.Z-android.apk`)
+1. Unduh `FitFace-vX.Y.Z-android.apk` dan `CHECKSUMS.sha256` dari halaman GitHub Release, lalu verifikasi SHA-256.
+2. Instal APK pada Android 8.0+ (izinkan *Install unknown apps* bila diminta).
+3. Buka **Settings → Auth Key (Keystore)** dan masukkan 32 karakter hex Xiaomi Auth Key milik perangkat Anda.
+4. Di tab **Home**, ketuk **Pindai BLE** (setujui izin Bluetooth `BLUETOOTH_SCAN` / `BLUETOOTH_CONNECT`; tidak memerlukan izin GPS pada Android 12+), hubungkan ke jam, dan autentikasi.
+5. **Live Navigation (Maps/Waze):** Di tab **Live Nav**, buka *Pengaturan Notification Access* → aktifkan **FitFace Live Navigation Listener**, aktifkan Google Maps / Waze, dan nyalakan **Auto Screen Wake** (`CMD 7:7 + 2:15`). Uji dengan **Send Test Notification**.
 
-## Install `FitFace Live` on iPhone 12 (Same 3-Step Workflow as FitFace-iOS)
-
-1. **Build `FitFace-Live.ipa` in the Cloud (No Mac Needed):**
-   - Double-click **[`SetupFitFaceLive.bat`](file:///C:/Users/Administrator/.gemini/antigravity/scratch/redmi-watch-3-active-nav/SetupFitFaceLive.bat)** and pick option **`2`** (or run [`FitFaceLive/Publish-FitFaceLive.ps1`](file:///C:/Users/Administrator/.gemini/antigravity/scratch/redmi-watch-3-active-nav/FitFaceLive/Publish-FitFaceLive.ps1)).
-   - GitHub Actions (`macos-15`, Xcode 16) automatically verifies bundled watchface SHA-256 checksums, runs all **7 XCTest suites**, and builds **`FitFace-Live.ipa`**.
-   - Open your GitHub repository's **Actions** tab on your iPhone 12 and download the **`FitFace-Live-IPA`** artifact.
-2. **Sign & Install via SideStore:**
-   - Turn **StosVPN** (or SideStore WireGuard VPN) **ON**.
-   - Open **SideStore** → tap **`+`** → choose **`FitFace-Live.ipa`**.
-   - Uses the exact same **1 App ID** (`dev.fitface.ios.rw3a.standalone`) and **0 paid entitlements** as FitFace-iOS, so it upgrades cleanly in place with zero jailbreak.
-3. **Verify on Your Physical Redmi Watch 3 Active:**
-   - Open **FitFace Live** → tap the **`Live Nav`** tab (watchface installation is NOT required!).
-   - Tap **Enable** for iPhone Notifications → tap **Send Test Notification** → lock your iPhone during the 3-second countdown → confirm **`→ 200 m / Turn right / Jl. Jenderal Sudirman`** buzzes on your watch via iOS ANCS + Mi Fitness `"Other"`.
-   - *(Optional — Enable Automatic Screen Wake):* If your watch vibrates without lighting up the screen, connect once on the **`Home`** tab (using your existing FitFace Keychain key) → return to **`Live Nav`** → toggle **Auto Screen Wake on Notifications = ON** (`CMD 7:7` + `CMD 2:15`) → disconnect on **`Home`** so Mi Fitness resumes!
-   - **Shut down your Windows PC** — everything runs 100% natively on your iPhone 12 and Redmi Watch 3 Active.
+## 2. iOS (`FitFace-vX.Y.Z-ios.ipa` via SideStore / AltStore)
+1. Unduh `FitFace-vX.Y.Z-ios.ipa` dan verifikasi terhadap `CHECKSUMS.sha256`.
+2. Instal melalui **SideStore** (unsigned ARM64, bundle ID `dev.fitface.ios.rw3a.standalone`, 1 App ID, 0 paid entitlements).
+3. **Watch Face Direct BLE:** Tutup sementara Mi Fitness dari App Switcher → simpan Xiaomi Auth Key 32-hex di **Settings → Advanced Settings** (tersimpan di iOS Keychain lokal per perangkat) → hubungkan di tab **Home** → pasang dari tab **Install**.
+4. **Live Navigation (ANCS — tidak wajib Auth Key / install watch face):**
+   - Pastikan iOS Bluetooth → `(i)` jam → **Share System Notifications** aktif, dan di Mi Fitness → Notifications → **Other (Lainnya)** aktif.
+   - Untuk Google Maps di iOS: aktifkan Notifications (Lock Screen, Banners, Time-Sensitive, Show Previews: Always) dan matikan *Live Activities* / *Glanceable directions*.
+   - Di tab **Live Nav**, ketuk **Send Test Notification** (opsi delay 3 detik untuk uji saat layar terkunci) dan aktifkan **Auto Screen Wake** bila terhubung BLE V1.
+5. **Jika slot penuh / `installStatus=255`:** Pilih salah satu watch face custom (`canDelete=true`) pada dialog konfirmasi untuk dihapus sebelum mengulang install. Watch face pabrik (`canDelete=false`) dilindungi dan tidak akan dihapus.

@@ -1,23 +1,28 @@
-# AGENTS.md — Simplified Architecture & Safety Contract (FitFace Live)
+# AGENTS.md — Aturan Keselamatan & Kontrak Pengembangan FitFace Multi-Watch
 
-## Active Architecture
-- **Active Project:** **`FitFace Live`** (`FitFaceLive/`, v2.2.0) — rebased directly on `mrdeegital/fitface-ios-rw3a` (v2.1.0).
-- **Retired/Archived:** Previous RedmiNav desktop/MapLibre/OSRM/FastAPI implementation is archived at `archive/redminav-v3.0/`. Do NOT re-introduce desktop navigation dashboards, map engines, routing engines, or GPS trackers.
-- **Target Hardware:** Xiaomi Redmi Watch 3 Active (`M2235W1`, Actions `ATS3085L`, MiBeacon `0xFE95` PID `0x31EE`) paired with **iPhone 12 (non-jailbroken iOS + official Mi Fitness + SideStore)**.
+Setiap kontributor dan agen otomatis yang memodifikasi repo ini **WAJIB** mematuhi aturan berikut tanpa pengecualian:
 
-## Non-Negotiable Honesty & Safety Rules
-1. **Only Expose Controls That Genuinely Work:** Non-jailbroken iOS (outside EU DMA entitlements) forbids third-party apps from intercepting Waze or Google Maps notifications/Live Activities. NEVER add fake Waze/Google Maps interception switches.
-2. **Preserve 100% of FitFace Watchface Functionality:** Keep all 6 original FitFace XCTest suites + `LiveNavigationTests` passing, keep bundled watchface SHA-256 checksums intact, and keep the SideStore-safe `1 App ID / 0 paid entitlements` configuration.
-3. **Watchface Installation Not Mandatory:** `LiveNavigationView` and iOS ANCS testing MUST work without requiring BLE authentication or watchface installation.
-4. **Strict BLE Protocol Whitelist (`FitFaceLive/DeviceProtocol/XiaomiProtobuf.swift`):**
-   - Allowed ONLY: Auth (`1:26`, `1:27`), System Battery/Info/Wake (`2:1`, `2:2`, `2:15`), Watchface management (`4:0`, `4:1`, `4:2`, `4:4`, `22:0` with `uploadType == 16`), Safe Notifications & Screen Wake (`7:0`, `7:1`, `7:6`, `7:7`).
-   - Permanently blocked: Firmware OTA (`17:*`, `2:5`), Factory Reset (`2:10`), RPK (`20:*`), and repeated per-turn watchface uploads.
-5. **Healthy Drivers & Mi Fitness Untouched:** Never reinstall healthy Windows Bluetooth drivers, never jailbreak iPhone, never unbind Mi Fitness.
+## 1. Whitelist Perintah BLE Ketat (Android & iOS)
+Hanya perintah Xiaomi BLE V1 berikut yang diizinkan di `XiaomiProtobuf`:
+- **Auth:** `1:26`, `1:27`
+- **System (Read-Only & Non-Destructive Wake):** `2:1`, `2:2`, `2:15`
+- **Watch Face Management:** `4:0`, `4:1`, `4:2`, `4:4`, serta `22:0` **khusus `uploadType == 16` (`TYPE_WATCHFACE`)**
+- **Notifications & Screen Wake:** `7:0`, `7:1`, `7:6`, `7:7`
 
-## Verification & Build Commands
-- Verify project integrity, safety whitelist, and SHA-256 watchfaces on Windows:
-  `.\.venv\Scripts\python.exe FitFaceLive\scripts\verify_fitface_live.py`
-- Run single Windows setup launcher:
-  `.\SetupFitFaceLive.bat`
-- Build & test ARM64 `FitFace-Live.ipa` for SideStore:
-  Push `FitFaceLive/` via `FitFaceLive\Publish-FitFaceLive.ps1` to run `.github/workflows/build-fitface-live-ipa.yml` on `macos-15` (Xcode 16).
+**DIBLOKIR PERMANEN** (wajib gagal di unit test):
+- Firmware OTA: `17:*`, `2:5`, serta binary dengan header OTA (`60 5A 5A .. 7E`)
+- Factory Reset: `2:10`
+- RPK / Mini-App / Arsip: `20:*`, serta file ZIP/RPK/APK (`50 4B 03 04`)
+
+## 2. Keamanan Auth Key & Privasi
+- Auth Key (32 karakter hex) disimpan **per perangkat** hanya di **iOS Keychain** (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`) dan **Android Keystore** (`EncryptedSharedPreferences` AES256-GCM).
+- **DILARANG** menulis Auth Key, token akun Xiaomi, atau MAC pribadi ke source code, log diagnostik, laporan ekspor, commit Git, atau arsip ZIP.
+
+## 3. Larangan Prosedur Merusak
+- **DILARANG** menyarankan atau mengotomatiskan *unpair*, *forget Bluetooth device*, *unbind Mi Fitness*, atau *factory reset* jam sebagai langkah rutin.
+- **DILARANG** menghapus watch face bawaan pabrik (`canDelete == false`). Saat slot penuh / `installStatus=255`, tampilkan daftar face di jam dan tawarkan penghapusan **hanya** untuk face custom (`canDelete == true`) dengan konfirmasi eksplisit pengguna.
+
+## 4. Kejujuran Kompatibilitas & Platform
+- **iOS non-jailbreak:** Tidak ada intercept langsung Google Maps/Waze. Jangan pernah menambahkan switch palsu; gunakan jalur jujur ANCS + Mi Fitness `"Other"` + Auto Screen Wake (`7:7` + `2:15`) + Send Test Notification.
+- **Adapter Multi-Watch:** Varian yang belum teruji fisik (Redmi Watch 3 non-Active, Watch 4, Watch 5 / 5 Active / 5 Lite) wajib tetap berstatus stub eksperimental sampai diverifikasi langsung pada perangkat keras.
+- **Parser CMD `4:4`:** Wajib membaca field `5` flat **dan** field `9` nested (`{1:id, 2:status, 4:chunkSize}`) serta mencatat `rawHex` respons saat gagal.
