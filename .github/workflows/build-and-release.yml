@@ -197,12 +197,12 @@ jobs:
               print(f"Verified .app/BundledWatchFaces/{name} SHA-256={got}")
           PY
 
-          mkdir -p build/ipa/Payload ../dist
+          mkdir -p build/ipa/Payload "$GITHUB_WORKSPACE/dist"
           cp -R "$APP_PATH" build/ipa/Payload/FitFaceiOS.app
           rm -rf build/ipa/Payload/FitFaceiOS.app/_CodeSignature
-          mkdir -p ../dist && (cd build/ipa && zip -qry "../../dist/FitFace-v${VER}-ios.ipa" Payload)
-          unzip -t "../dist/FitFace-v${VER}-ios.ipa" > /dev/null
-          ls -lh "../dist/FitFace-v${VER}-ios.ipa"
+          (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/dist/FitFace-v${VER}-ios.ipa" Payload)
+          unzip -t "$GITHUB_WORKSPACE/dist/FitFace-v${VER}-ios.ipa" > /dev/null
+          ls -lh "$GITHUB_WORKSPACE/dist/FitFace-v${VER}-ios.ipa"
 
       - name: Upload iOS IPA artifact
         uses: actions/upload-artifact@v4
