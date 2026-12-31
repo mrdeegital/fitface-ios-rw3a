@@ -200,7 +200,7 @@ jobs:
           mkdir -p build/ipa/Payload ../dist
           cp -R "$APP_PATH" build/ipa/Payload/FitFaceiOS.app
           rm -rf build/ipa/Payload/FitFaceiOS.app/_CodeSignature
-          (cd build/ipa && zip -qry "../../dist/FitFace-v${VER}-ios.ipa" Payload)
+          mkdir -p dist && (cd build/ipa && zip -qry "../../dist/FitFace-v${VER}-ios.ipa" Payload)
           unzip -t "../dist/FitFace-v${VER}-ios.ipa" > /dev/null
           ls -lh "../dist/FitFace-v${VER}-ios.ipa"
 
