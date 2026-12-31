@@ -14,7 +14,7 @@ permissions:
 jobs:
   test-and-build-ipa:
     name: XCTest (7 Suites) + Build Unsigned ARM64 FitFace-Live.ipa
-    runs-on: macos-15
+    runs-on: macos-15-intel
 
     steps:
       - name: Checkout repository
