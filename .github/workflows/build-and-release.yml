@@ -1,0 +1,256 @@
+name: Build & Release FitFace Multi-Watch (Android APK + iOS IPA)
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  version-check:
+    name: Resolve Single-Source VERSION
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ver
+        run: |
+          set -euo pipefail
+          VER="$(tr -d '[:space:]' < VERSION)"
+          test -n "$VER"
+          if [[ "${GITHUB_REF:-}" == refs/tags/v* ]]; then
+            TAG_VER="${GITHUB_REF#refs/tags/v}"
+            if [[ "$TAG_VER" != "$VER" ]]; then
+              echo "::error::Tag v$TAG_VER does not match VERSION ($VER)"
+              exit 1
+            fi
+          fi
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "Resolved FitFace VERSION=$VER"
+
+  android-build:
+    name: Android Unit Tests + APK
+    needs: version-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore bundled assets (.b64)
+        run: python3 scripts/restore_bundled_assets.py
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Android unit tests & assemble release APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleRelease --no-daemon
+
+      - name: Stage versioned APK
+        env:
+          VER: ${{ needs.version-check.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          APK_SRC="android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK_SRC" ]; then
+            APK_SRC="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          fi
+          test -f "$APK_SRC"
+          cp "$APK_SRC" "dist/FitFace-v${VER}-android.apk"
+          ls -lh "dist/FitFace-v${VER}-android.apk"
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fitface-android-apk
+          path: dist/FitFace-v${{ needs.version-check.outputs.version }}-android.apk
+          retention-days: 90
+          if-no-files-found: error
+
+  ios-build:
+    name: iOS XCTest (8 Suites) + Unsigned ARM64 IPA
+    needs: version-check
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore bundled assets (.b64)
+        run: python3 scripts/restore_bundled_assets.py
+
+      - name: Verify bundled watchfaces SHA-256
+        working-directory: ios
+        run: python3 scripts/verify_bundled_assets.py
+
+      - name: Sync VERSION into XcodeGen project.yml & Info.plist
+        env:
+          VER: ${{ needs.version-check.outputs.version }}
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          python3 - "$VER" <<'PY'
+          import pathlib, re, sys
+          ver = sys.argv[1]
+          proj = pathlib.Path("project.yml")
+          proj.write_text(re.sub(r'MARKETING_VERSION:\s*"[^"]+"', f'MARKETING_VERSION: "{ver}"', proj.read_text(encoding="utf-8")), encoding="utf-8")
+          PY
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VER" Resources/Info.plist
+
+      - name: Select Xcode 16 toolchain
+        run: |
+          set -euo pipefail
+          XCODE_APP=$(ls -d /Applications/Xcode_16*.app /Applications/Xcode.app 2>/dev/null | sort -V | tail -n 1)
+          echo "Selected Xcode: $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+
+      - name: Generate FitFaceiOS.xcodeproj via XcodeGen
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+          test -d FitFaceiOS.xcodeproj
+
+      - name: Run all iOS XCTest suites
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          SIM_UDID=$(xcrun simctl list devices available iPhone --json | python3 -c "
+          import json, sys
+          data = json.load(sys.stdin)['devices']
+          for runtime in sorted(data.keys(), reverse=True):
+              if 'iOS' not in runtime:
+                  continue
+              for dev in data[runtime]:
+                  if dev.get('isAvailable') and 'iPhone' in dev.get('name', ''):
+                      print(dev['udid'])
+                      sys.exit(0)
+          sys.exit(1)
+          ")
+          xcodebuild test \
+            -project FitFaceiOS.xcodeproj \
+            -scheme FitFaceiOS \
+            -destination "id=$SIM_UDID" \
+            -derivedDataPath build/TestDerivedData \
+            -enableCodeCoverage NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Build unsigned ARM64 Release .app
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -project FitFaceiOS.xcodeproj \
+            -scheme FitFaceiOS \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package & verify unsigned ARM64 IPA + BundledWatchFaces SHA-256
+        env:
+          VER: ${{ needs.version-check.outputs.version }}
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/FitFaceiOS.app"
+          test -d "$APP_PATH"
+          lipo -info "$APP_PATH/FitFaceiOS" | grep -q "arm64"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist")
+          test "$BUNDLE_ID" = "dev.fitface.ios.rw3a.standalone"
+          test -d "$APP_PATH/BundledWatchFaces"
+
+          python3 - "$APP_PATH/BundledWatchFaces" bundled-assets.sha256 <<'PY'
+          import hashlib, pathlib, sys
+          folder = pathlib.Path(sys.argv[1])
+          for line in pathlib.Path(sys.argv[2]).read_text(encoding="utf-8").splitlines():
+              if "BundledWatchFaces/" not in line:
+                  continue
+              expected, rel = line.split(None, 1)
+              name = pathlib.Path(rel.strip()).name
+              p = folder / name
+              assert p.is_file(), f"Missing {name} inside .app/BundledWatchFaces"
+              got = hashlib.sha256(p.read_bytes()).hexdigest()
+              assert got == expected, f"SHA-256 mismatch for {name}: {got} != {expected}"
+              print(f"Verified .app/BundledWatchFaces/{name} SHA-256={got}")
+          PY
+
+          mkdir -p build/ipa/Payload ../dist
+          cp -R "$APP_PATH" build/ipa/Payload/FitFaceiOS.app
+          rm -rf build/ipa/Payload/FitFaceiOS.app/_CodeSignature
+          (cd build/ipa && zip -qry "../../dist/FitFace-v${VER}-ios.ipa" Payload)
+          unzip -t "../dist/FitFace-v${VER}-ios.ipa" > /dev/null
+          ls -lh "../dist/FitFace-v${VER}-ios.ipa"
+
+      - name: Upload iOS IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fitface-ios-ipa
+          path: dist/FitFace-v${{ needs.version-check.outputs.version }}-ios.ipa
+          retention-days: 90
+          if-no-files-found: error
+
+  checksums-and-release:
+    name: Compute SHA-256 & Publish Release
+    needs: [version-check, android-build, ios-build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: fitface-android-apk
+          path: release-files
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: fitface-ios-ipa
+          path: release-files
+
+      - name: Generate CHECKSUMS.sha256
+        env:
+          VER: ${{ needs.version-check.outputs.version }}
+        working-directory: release-files
+        run: |
+          set -euo pipefail
+          sha256sum "FitFace-v${VER}-android.apk" "FitFace-v${VER}-ios.ipa" | tee CHECKSUMS.sha256
+
+      - name: Upload combined release bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FitFace-v${{ needs.version-check.outputs.version }}-release-bundle
+          path: release-files/*
+          retention-days: 90
+
+      - name: Publish GitHub Release on tag v*
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: FitFace v${{ needs.version-check.outputs.version }}
+          body_path: CHANGELOG.md
+          files: |
+            release-files/FitFace-v${{ needs.version-check.outputs.version }}-android.apk
+            release-files/FitFace-v${{ needs.version-check.outputs.version }}-ios.ipa
+            release-files/CHECKSUMS.sha256
